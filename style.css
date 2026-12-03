@@ -57,14 +57,6 @@ dialog{width:min(92vw,520px);max-height:90vh;border:1px solid var(--line);border
 #classReport{overflow-x:auto}
 #classReport table{width:100%;border-collapse:collapse;margin-top:.6rem;text-align:left;font-size:.88rem}
 #classReport th,#classReport td{padding:.4rem;border-bottom:1px solid var(--line)}
-#homeworkSession,.homework-item{padding:.75rem;border:1px solid var(--line);border-radius:10px;margin:.65rem 0}
-#homeworkSession button{margin-top:.4rem}
-#studentHomework,#teacherHomework{margin-top:1rem}
-.homework-item p{white-space:pre-wrap;overflow-wrap:anywhere}
-.homework-item summary{cursor:pointer;font-weight:650}
-#homeworkCardChoices{max-height:15rem;overflow:auto;padding:.25rem}
-#homeworkCardChoices label{display:flex;align-items:center;gap:.5rem;margin:.35rem 0}
-#homeworkCardChoices input{width:1.2rem;min-height:1.2rem}
 .video-examples li button{max-width:100%;text-align:left;white-space:normal}
 @media(max-width:800px){.layout{gap:1.2rem;grid-template-columns:205px minmax(0,1fr);padding:1.2rem}.sidebar{padding:.75rem}}
 @media(max-width:630px){.top-inner{padding:.65rem .85rem;flex-wrap:wrap;gap:.45rem}.top-inner nav{order:2;width:100%}.layout{grid-template-columns:1fr;padding:.8rem}.workspace{grid-row:1}.sidebar{grid-row:2;display:grid;grid-template-columns:1fr 1fr;column-gap:.55rem}.sidebar .filters-head,.sidebar .categories,.sidebar .outline,.sidebar>*{grid-column:1/-1}.stats{gap:.4rem}.stats div{padding:.55rem}.stats span{font-size:.8rem}.card{min-height:265px}.ratings{gap:.3rem}}

@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="cards.js"></script><script defer src="examples.js"></script><script defer src="listening.js"></script><script defer src="app.js"></script>
 <script defer src="account-config.js"></script><script defer src="accounts.js"></script>
-<script defer src="homework.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to study area</a>
@@ -41,7 +40,6 @@
 <p id="notice" role="status"></p>
 <section id="study" aria-label="Flashcard">
 <div id="studyControls"><label for="reviewMode">Session</label><select id="reviewMode"><option value="due">New and due cards</option><option value="all">Browse all cards</option></select></div>
-<div id="homeworkSession" hidden><p id="homeworkSessionTitle"></p><button type="button" id="finishHomework">Back to homework</button></div>
 <div id="studyCard">
   <div class="card"><div class="card-meta"><span id="cardLevel"></span><span id="cardCategory"></span></div>
   <div id="face" class="face" aria-live="polite"><span id="faceLabel"></span><h2 id="front"></h2><p id="back" hidden></p></div>
@@ -80,13 +78,17 @@
 <h2 id="accountTitle">MusicRecall account</h2>
 <p id="accountStatus" role="status"></p>
 <form id="authForm" hidden>
-<label for="authEmail">Email</label><input id="authEmail" type="email" name="email" autocomplete="email" required>
+<label for="authEmail">Username</label><input id="authEmail" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <label for="authPassword">Password</label><input id="authPassword" type="password" name="password" autocomplete="current-password" required>
-<div class="dialog-actions"><button type="submit" name="mode" value="signin" class="primary">Sign in</button><button type="submit" name="mode" value="signup">Create account</button></div>
+<p>Ask your teacher for a username and password. If you already have an email-based account, you can still use it here.</p>
+<div class="dialog-actions"><button type="submit" class="primary">Sign in</button></div>
 </form>
 <div id="signedIn" hidden>
 <p id="accountEmail"></p>
 <button id="signOut" type="button">Sign out</button>
+<details id="changePassword" hidden><summary>Change password</summary>
+<form id="changeUsernamePassword"><label for="newUsernamePassword">New password</label><input id="newUsernamePassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button type="submit">Save password</button></form>
+</details>
 <form id="joinClass">
 <h3>Join a class</h3>
 <p>Your teacher can see your nickname and review totals for this account.</p>
@@ -95,36 +97,21 @@
 <button type="submit">Join class</button>
 </form>
 <ul id="joinedClasses"></ul>
-<section id="studentHomework" aria-labelledby="studentHomeworkTitle"><h3 id="studentHomeworkTitle">Your homework</h3><div id="studentHomeworkList"></div></section>
 <section id="teacherPanel" hidden aria-labelledby="teacherTitle">
 <h3 id="teacherTitle">Teacher dashboard</h3>
+<details id="manageUsernames" hidden>
+<summary>Student usernames</summary>
+<form id="manageUsernameForm">
+<label for="studentUsername">Student username <span>(3–24 letters, numbers or underscores)</span></label><input id="studentUsername" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" required>
+<div class="dialog-actions"><button type="submit" value="create">Create student username</button><button type="submit" value="reset">Reset student password</button></div>
+</form>
+<p id="usernameResult" role="status"></p>
+</details>
 <form id="createClass"><label for="className">New class name</label><input id="className" name="name" required maxlength="80"><button type="submit">Create class</button></form>
 <label for="classSelect">Your classes</label><select id="classSelect"></select>
 <p id="classCode"></p><button id="refreshClass" type="button" hidden>Refresh progress</button>
 <div id="classReport" aria-live="polite"></div>
-<section id="teacherHomework" hidden aria-labelledby="teacherHomeworkTitle">
-<h3 id="teacherHomeworkTitle">Assign homework</h3>
-<form id="assignHomework">
-<label for="homeworkTitle">Title</label><input id="homeworkTitle" name="title" maxlength="100" required>
-<label for="homeworkKind">Type</label><select id="homeworkKind" name="kind"><option value="questions">Written questions</option><option value="paper">Literacy past paper and audio</option><option value="cards">Flashcard practice</option></select>
-<label for="homeworkInstructions" id="homeworkInstructionsLabel">Questions</label><textarea id="homeworkInstructions" name="instructions" rows="4" maxlength="6000" required></textarea>
-<div id="homeworkPaperFields" hidden>
-<label for="homeworkPaper">Past paper link</label><input id="homeworkPaper" name="paper" type="url" maxlength="2000" disabled>
-<label for="homeworkAudio">Audio link</label><input id="homeworkAudio" name="audio" type="url" maxlength="2000" disabled>
-</div>
-<div id="homeworkCardFields" hidden>
-<label for="homeworkCardMode">Choose the cards</label><select id="homeworkCardMode"><option value="count">Set an amount</option><option value="select">Select specific cards</option></select>
-<div id="homeworkCountFields"><label for="homeworkCount">Number of cards</label><input id="homeworkCount" type="number" min="1" max="286" value="10" required disabled></div>
-<div id="homeworkPicker" hidden>
-<label for="homeworkSearch">Find a starter card</label><input id="homeworkSearch" type="search">
-<p id="homeworkSelected" role="status"></p><div id="homeworkCardChoices"></div>
-</div>
-</div>
-<label for="homeworkDue">Due date (optional)</label><input id="homeworkDue" name="due" type="date">
-<button type="submit" class="primary">Assign to class</button>
-</form>
-<h3>Homework progress</h3><div id="teacherHomeworkList"></div>
-</section>
+<div id="revisionDetails"></div>
 </section>
 </div>
 <div class="dialog-actions"><button type="button" data-close="accountDialog">Close</button></div>
