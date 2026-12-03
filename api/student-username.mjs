@@ -7,7 +7,7 @@ const send = (status, data) => Response.json(data, { status, headers: { "Cache-C
 export async function POST(request) {
   const url = process.env.SUPABASE_URL;
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-  const secret = process.env.SUPABASE_SERVER_KEY;
+  const secret = process.env.SUPABASE_SERVER_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!url || !publicKey || !secret) return send(503, { error: "Username accounts have not been set up on this site." });
   const auth = request.headers.get("authorization");
   if (!auth?.startsWith("Bearer ")) return send(401, { error: "Sign in before managing usernames." });
