@@ -4,6 +4,8 @@ let reportGeneration = 0;
 const pendingReviews = new Map();
 
 const accountStatus = message => { $("accountStatus").textContent = message; };
+const usernamePattern = /^[a-z0-9_]{3,24}$/;
+const usernameSuffix = "@id.musicrecall.invalid";
 
 function loadScopedState(userId) {
   const empty = { cards: starterCards, progress: {}, theme: state.theme };
@@ -49,13 +51,15 @@ async function showAccount(session) {
   const user = session?.user?.id ?? null;
   $("authForm").hidden = Boolean(user);
   $("signedIn").hidden = !user;
-  $("accountEmail").textContent = session?.user?.email ?? "";
+  const address = session?.user?.email ?? "";
+  const usernameAccount = address.endsWith(usernameSuffix);
+  $("accountEmail").textContent = usernameAccount ? address.slice(0, -usernameSuffix.length) : address;
+  $("changePassword").hidden = !usernameAccount;
   if (user === accountUserId) return;
 
   const generation = ++authGeneration;
   ++reportGeneration;
   accountUserId = user;
-  document.dispatchEvent(new Event("musicrecall-account-changed"));
   accountLoading = Boolean(user);
   state = loadScopedState(user);
   applyTheme();
@@ -63,6 +67,8 @@ async function showAccount(session) {
   category = "";
   $("teacherPanel").hidden = true;
   $("classReport").replaceChildren();
+  $("revisionDetails").replaceChildren();
+  $("usernameResult").textContent = "";
   $("joinedClasses").replaceChildren();
   $("progressStorage").textContent = user ? "Loading account progress…" : "Progress is saved in this browser.";
   accountStatus(user ? "Loading your account…" : "");
@@ -97,6 +103,7 @@ async function loadClasses() {
   if (error) { accountStatus("Could not load classes. Check the connection and database setup."); return; }
   const priorClass = $("classSelect").value;
   $("teacherPanel").hidden = !data.is_teacher;
+  $("manageUsernames").hidden = !data.is_teacher;
   $("joinedClasses").replaceChildren(...data.joined.map(item => {
     const row = document.createElement("li");
     row.append(document.createTextNode(item.name + " · " + item.nickname + " "));
@@ -113,21 +120,23 @@ async function loadClasses() {
   }));
   $("classSelect").value = data.teaching.some(item => item.id === priorClass) ? priorClass : "";
   await loadReport();
-  document.dispatchEvent(new Event("musicrecall-classes-loaded"));
 }
 
 async function loadReport() {
   const request = ++reportGeneration;
   const select = $("classSelect");
   const classId = select.value;
-  document.dispatchEvent(new Event("musicrecall-class-selected"));
   const target = $("classReport");
   target.replaceChildren();
+  $("revisionDetails").replaceChildren();
   $("classCode").textContent = classId ? "Class code: " + select.selectedOptions[0].dataset.code : "";
   $("refreshClass").hidden = !classId;
   if (!classId) return;
   target.textContent = "Loading class progress…";
-  const { data, error } = await accountClient.rpc("mr_class_progress", { p_class: classId });
+  const [{ data, error }, revision] = await Promise.all([
+    accountClient.rpc("mr_class_progress", { p_class: classId }),
+    accountClient.rpc("mr_class_revision", { p_class: classId })
+  ]);
   if (request !== reportGeneration) return;
   if (error || !data.length) {
     target.textContent = error ? "Could not load class progress." : "No students have joined yet.";
@@ -150,6 +159,37 @@ async function loadReport() {
     }
   }
   target.replaceChildren(table);
+  renderRevisionDetails(revision);
+}
+
+function renderRevisionDetails({ data, error }) {
+  const target = $("revisionDetails");
+  const heading = document.createElement("h3");
+  heading.textContent = "Concepts revised";
+  target.replaceChildren(heading);
+  if (error || !Array.isArray(data)) {
+    const message = document.createElement("p");
+    message.textContent = "Concept details are unavailable. Check the revision database setup.";
+    target.append(message);
+    return;
+  }
+  const concepts = new Map(starterCards.map(card => [card.id, card.front]));
+  for (const student of data) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = student.nickname + " · " + student.cards.length + " concepts";
+    details.append(summary);
+    const list = document.createElement("ul");
+    for (const card of student.cards) {
+      const item = document.createElement("li");
+      const date = new Date(card.last_reviewed).toLocaleDateString("en-GB");
+      item.textContent = (concepts.get(card.card_id) ?? "Custom card") + " · " +
+        card.review_count + (card.review_count === 1 ? " review" : " reviews") + " · " + date;
+      list.append(item);
+    }
+    if (student.cards.length) details.append(list);
+    target.append(details);
+  }
 }
 
 async function classAction(name, fields, success) {
@@ -206,27 +246,74 @@ $("accountOpen").onclick = () => {
 $("authForm").onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
-  const email = $("authEmail").value.trim();
+  const login = $("authEmail").value.trim().toLowerCase();
+  if (!login.includes("@") && !usernamePattern.test(login)) {
+    accountStatus("Enter the username your teacher gave you.");
+    return;
+  }
+  const email = login.includes("@") ? login : login + usernameSuffix;
   const password = $("authPassword").value;
-  const creating = event.submitter?.value === "signup";
-  if (creating && password.length < 8) { accountStatus("Use at least eight characters for your password."); return; }
   const submits = form.querySelectorAll("button");
   submits.forEach(item => { item.disabled = true; });
-  accountStatus(creating ? "Creating your account…" : "Signing in…");
+  accountStatus("Signing in…");
   try {
-    const result = creating
-      ? await accountClient.auth.signUp({email, password, options:{emailRedirectTo:window.location.origin + "/"}})
-      : await accountClient.auth.signInWithPassword({email, password});
+    const result = await accountClient.auth.signInWithPassword({email, password});
     if (result.error) { accountStatus(result.error.message); return; }
     $("authPassword").value = "";
-    if (!result.data.session) accountStatus("Check your inbox for the confirmation link, then sign in.");
   } catch {
     accountStatus("Accounts could not be reached. Try again.");
   } finally {
     submits.forEach(item => { item.disabled = false; });
   }
 };
-$("accountDialog").addEventListener("close", () => { $("authPassword").value = ""; });
+$("accountDialog").addEventListener("close", () => {
+  $("authPassword").value = "";
+  $("newUsernamePassword").value = "";
+  $("usernameResult").textContent = "";
+});
+$("changeUsernamePassword").onsubmit = async event => {
+  event.preventDefault();
+  const field = $("newUsernamePassword");
+  const submit = event.submitter;
+  const user = accountUserId;
+  submit.disabled = true;
+  try {
+    const { error } = await accountClient.auth.updateUser({ password: field.value });
+    if (user === accountUserId) accountStatus(error ? "Could not change the password. Try again." : "Password changed.");
+  } catch {
+    if (user === accountUserId) accountStatus("Could not change the password. Try again.");
+  } finally {
+    field.value = "";
+    submit.disabled = false;
+  }
+};
+$("manageUsernameForm").onsubmit = async event => {
+  event.preventDefault();
+  const user = accountUserId;
+  const username = $("studentUsername").value.trim().toLowerCase();
+  const action = event.submitter.value;
+  if (!usernamePattern.test(username)) { accountStatus("Use 3–24 letters, numbers or underscores."); return; }
+  if (action === "reset" && !confirm("Reset the password for " + username + "? Their old password will stop working.")) return;
+  const submit = event.submitter;
+  const target = $("usernameResult");
+  target.textContent = "";
+  submit.disabled = true;
+  try {
+    const { data } = await accountClient.auth.getSession();
+    if (!data.session || user !== accountUserId) return;
+    const response = await fetch("/api/student-username", {
+      method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer " + data.session.access_token},
+      body:JSON.stringify({action, username})
+    });
+    const result = await response.json();
+    if (user !== accountUserId || !$("accountDialog").open) return;
+    target.textContent = response.ok
+      ? "Username: " + result.username + " · Temporary password: " + result.password + ". Give it to the student privately."
+      : result.error;
+  } catch {
+    if (user === accountUserId) target.textContent = "Username setup is unavailable. Try again or check the server setup.";
+  } finally { submit.disabled = false; }
+};
 $("signOut").onclick = async () => {
   if (ratingInFlight) { accountStatus("Wait for your review to finish saving before signing out."); return; }
   const { error } = await accountClient.auth.signOut({ scope: "local" });

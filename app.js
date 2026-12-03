@@ -13,7 +13,6 @@ const ratings = ["Again", "Hard", "Good", "Easy"];
 const $ = id => document.getElementById(id);
 const recording = $("recording");
 let accountUserId = null;
-let homeworkCardIds = null;
 let accountLoading = false;
 let ratingInFlight = false;
 let state = { cards: starterCards, progress: {}, theme: "" };
@@ -104,7 +103,6 @@ readingFont.onchange = () => {
 };
 
 function filtered(includeCategory = true) {
-  if (tab === "study" && homeworkCardIds) return starterCards.filter(card => homeworkCardIds.has(card.id));
   const search = $("search").value.trim().toLowerCase();
   return state.cards.filter(card =>
     (!includeCategory || !category || card.category === category) &&
@@ -193,9 +191,9 @@ function renderStudy(cards) {
   if (!current) {
     $("videoExamples").replaceChildren();
     delete $("videoExamples").dataset.card;
-    $("emptyTitle").textContent = homeworkCardIds ? "Homework complete" : cards.length ? "You’re caught up" : "No matching cards";
+    $("emptyTitle").textContent = cards.length ? "You’re caught up" : "No matching cards";
     const nextDue = Math.min(...cards.map(card => state.progress[card.id]?.due ?? Infinity));
-    $("emptyDetail").textContent = homeworkCardIds ? "All assigned cards have been reviewed." : cards.length && Number.isFinite(nextDue)
+    $("emptyDetail").textContent = cards.length && Number.isFinite(nextDue)
       ? "Next review: " + new Date(nextDue).toLocaleString() + ". Switch to Browse all cards to keep practising."
       : "Try another search or filter, or add a card.";
     return;
@@ -378,11 +376,6 @@ async function rate(index) {
   state.progress[card.id] = review;
   save();
   const message = card.front + " · next review in " + formatInterval(review.interval) + ".";
-  if (homeworkCardIds?.delete(card.id)) {
-    resetCard(message);
-    (current ? $("flip") : $("finishHomework")).focus();
-    return;
-  }
   if (current !== card || tab !== "study") {
     notify(message);
     render();
