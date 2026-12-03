@@ -49,6 +49,11 @@ async function syncedProgress(user) {
 
 async function showAccount(session) {
   const user = session?.user?.id ?? null;
+  $("main").inert = !user;
+  document.body.classList.toggle("locked-study", !user);
+  const dialog = $("accountDialog");
+  dialog.querySelector('[data-close="accountDialog"]').hidden = !user;
+  if (!user && !dialog.open) dialog.showModal();
   $("authForm").hidden = Boolean(user);
   $("signedIn").hidden = !user;
   const address = session?.user?.email ?? "";
@@ -247,29 +252,64 @@ $("authForm").onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
   const login = $("authEmail").value.trim().toLowerCase();
+  const creating = event.submitter?.value === "signup";
+  if (creating && !usernamePattern.test(login)) {
+    accountStatus("Choose a username with 3–24 letters, numbers or underscores.");
+    return;
+  }
   if (!login.includes("@") && !usernamePattern.test(login)) {
     accountStatus("Enter the username your teacher gave you.");
     return;
   }
   const email = login.includes("@") ? login : login + usernameSuffix;
   const password = $("authPassword").value;
+  const role = $("registerRole").value;
+  const phrase = role === "teacher" ? $("teacherInvite").value.trim() : "";
+  if (creating && role === "teacher" && !phrase) {
+    accountStatus("Enter the teacher invite phrase to create a teacher account.");
+    return;
+  }
+  if (creating && (password.length < 12 || new TextEncoder().encode(password).length > 72)) {
+    accountStatus("Choose a password with at least 12 characters and at most 72 bytes.");
+    return;
+  }
   const submits = form.querySelectorAll("button");
   submits.forEach(item => { item.disabled = true; });
-  accountStatus("Signing in…");
+  accountStatus(creating ? "Creating your account…" : "Signing in…");
   try {
+    if (creating) {
+      const reply = await fetch("/api/register", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: login, password, role, phrase })
+      });
+      if (!reply.ok) {
+        const data = await reply.json().catch(() => ({}));
+        accountStatus(data.error ?? "Account creation is unavailable. Try again.");
+        return;
+      }
+    }
     const result = await accountClient.auth.signInWithPassword({email, password});
     if (result.error) { accountStatus(result.error.message); return; }
     $("authPassword").value = "";
+    $("teacherInvite").value = "";
   } catch {
     accountStatus("Accounts could not be reached. Try again.");
   } finally {
     submits.forEach(item => { item.disabled = false; });
   }
 };
+$("registerRole").onchange = () => {
+  const teacher = $("registerRole").value === "teacher";
+  $("teacherInviteFields").hidden = !teacher;
+  if (!teacher) $("teacherInvite").value = "";
+};
 $("accountDialog").addEventListener("close", () => {
   $("authPassword").value = "";
   $("newUsernamePassword").value = "";
   $("usernameResult").textContent = "";
+});
+$("accountDialog").addEventListener("cancel", event => {
+  if (!accountUserId) event.preventDefault();
 });
 $("changeUsernamePassword").onsubmit = async event => {
   event.preventDefault();
@@ -341,4 +381,5 @@ $("createClass").onsubmit = async event => {
 };
 $("classSelect").onchange = loadReport;
 $("refreshClass").onclick = loadReport;
+if (!$("accountDialog").open) $("accountDialog").showModal();
 connectAccounts();

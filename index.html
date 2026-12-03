@@ -9,7 +9,7 @@
 <script defer src="cards.js"></script><script defer src="examples.js"></script><script defer src="listening.js"></script><script defer src="app.js"></script>
 <script defer src="account-config.js"></script><script defer src="accounts.js"></script>
 </head>
-<body>
+<body class="locked-study">
 <a class="skip" href="#main">Skip to study area</a>
 <header class="top"><div class="top-inner">
 <div class="brand"><span class="logo" aria-hidden="true">♫</span> MusicRecall</div>
@@ -19,7 +19,7 @@
 </nav>
 <div class="utilities"><button id="accountOpen">Account</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
 </div></header>
-<main id="main" class="layout">
+<main id="main" class="layout" inert>
 <aside class="sidebar" aria-label="Deck filters">
 <div class="filters-head"><h2>Your decks</h2><button class="quiet" id="resetFilters">Reset</button></div>
 <label for="readingFont">Reading font</label>
@@ -80,8 +80,10 @@
 <form id="authForm" hidden>
 <label for="authEmail">Username</label><input id="authEmail" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <label for="authPassword">Password</label><input id="authPassword" type="password" name="password" autocomplete="current-password" required>
-<p>Ask your teacher for a username and password. If you already have an email-based account, you can still use it here.</p>
-<div class="dialog-actions"><button type="submit" class="primary">Sign in</button></div>
+<label for="registerRole">Account type for sign-up</label><select id="registerRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+<div id="teacherInviteFields" hidden><label for="teacherInvite">Teacher invite phrase</label><input id="teacherInvite" type="password" autocomplete="off" maxlength="200"></div>
+<p>Use a username and password to start studying. Teachers need the invite phrase from the site owner.</p>
+<div class="dialog-actions"><button type="submit" value="signin" class="primary">Sign in</button><button type="submit" value="signup">Create account</button></div>
 </form>
 <div id="signedIn" hidden>
 <p id="accountEmail"></p>
