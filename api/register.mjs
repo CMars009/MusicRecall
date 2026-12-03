@@ -27,7 +27,7 @@ export async function POST(request) {
   if (!limit.data) return send(429, { error: "Too many attempts. Try again in an hour." });
   if (role === "teacher") {
     const expected = process.env.MUSICRECALL_TEACHER_PHRASE;
-    if (!expected || expected.length < 16) return send(503, { error: "Teacher registration has not been turned on yet." });
+    if (!expected || expected.length < 13) return send(503, { error: "Teacher registration has not been turned on yet." });
     if (typeof body.phrase !== "string" || body.phrase.length > 200 || !timingSafeEqual(hash(expected.trim()), hash(body.phrase.trim()))) {
       return send(403, { error: "That teacher invite phrase did not match." });
     }
