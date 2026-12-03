@@ -59,6 +59,10 @@ async function showAccount(session) {
   const address = session?.user?.email ?? "";
   const usernameAccount = address.endsWith(usernameSuffix);
   $("accountEmail").textContent = usernameAccount ? address.slice(0, -usernameSuffix.length) : address;
+  $("homeAccount").hidden = !user;
+  $("homeUsername").textContent = !user ? "" : usernameAccount
+    ? "Signed in as " + address.slice(0, -usernameSuffix.length)
+    : "Signed in";
   $("changePassword").hidden = !usernameAccount;
   if (user === accountUserId) return;
 

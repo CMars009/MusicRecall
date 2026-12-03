@@ -12,6 +12,10 @@
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textarea{font:inherit;color:inherit}
 .locked-study #main{visibility:hidden}
+.home-account{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.8rem}
+.home-account p{color:var(--muted);overflow-wrap:anywhere}
+.youtube-link{display:inline-flex;align-items:center;min-height:42px;padding:.4rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:650}
+.youtube-link:hover{background:var(--soft)}
 button{cursor:pointer;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:.46rem .85rem;font-weight:600}
 button:hover{background:var(--soft)}button:disabled{cursor:default;opacity:.58}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
