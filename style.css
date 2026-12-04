@@ -48,6 +48,11 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 #classDeckDialog{width:min(94vw,760px)}
 #classLearning section,#classTaskForm,#classPractise{margin-top:1rem}
 #classLearning{max-width:760px}
+.assignment-cards{min-width:0;margin:.8rem 0;padding:.4rem .65rem .65rem;border:1px solid var(--line);border-radius:.65rem}
+.assignment-choices{max-height:18rem;overflow-y:auto}
+.assignment-choices label{display:flex;align-items:center;gap:.65rem;min-height:2.75rem;margin:0;padding:.4rem .25rem;cursor:pointer}
+.assignment-choices input[type="checkbox"]{width:1.15rem;height:1.15rem;flex:none;margin:0}
+.assignment-choices label:focus-within{outline:2px solid currentColor;outline-offset:-2px;border-radius:.25rem}
 #classTaskList details{padding:.6rem 0;border-bottom:1px solid var(--line)}
 #classPracticeBack{white-space:pre-wrap;overflow-wrap:anywhere}
 .personal-review{list-style:none;padding:0;margin:.9rem 0}

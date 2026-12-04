@@ -44,19 +44,36 @@ function editSelectedClassCard() {
   const card = classData?.get($("learningCard").value);
   $("classCardFront").value = card?.front ?? "";
   $("classCardBack").value = card?.back ?? "";
-  $("classRemoveCard").disabled = $("classPickCard").disabled = $("classPractise").disabled = !card;
+  $("classRemoveCard").disabled = $("classPractise").disabled = !card;
 }
 
-function renderClassPicks() {
-  $("classPickedCards").replaceChildren(...[...pickedClassCards].map(id=>{
-    const row = document.createElement("li");
-    row.textContent = classData.get(id).front + " ";
-    row.append(button("Remove from task",()=>{
-      pickedClassCards.delete(id);
-      renderClassPicks();
-    }));
-    return row;
+function updateClassPickCount() {
+  const count = pickedClassCards.size;
+  $("classPickCount").value = count + (count === 1 ? " card selected" : " cards selected");
+  $("classClearPicks").disabled = count === 0;
+}
+
+function renderAssignmentChoices() {
+  const query = $("classTaskSearch").value.trim().toLowerCase();
+  const cards = [...(classData?.values() ?? [])].filter(card =>
+    [card.front, card.back, card.level ?? ""].some(text => text.toLowerCase().includes(query))
+  );
+  const choices = $("classTaskChoices");
+  choices.replaceChildren(...cards.map(card => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = pickedClassCards.has(card.id);
+    input.onchange = () => {
+      if (input.checked) pickedClassCards.add(card.id);
+      else pickedClassCards.delete(card.id);
+      updateClassPickCount();
+    };
+    label.append(input, document.createTextNode(card.front + (card.level ? " · " + card.level : "")));
+    return label;
   }));
+  if (!cards.length) choices.textContent = "No matching cards.";
+  updateClassPickCount();
 }
 
 function beginClassPractice(cards, task = null) {
@@ -135,7 +152,7 @@ function sampleClass() {
   $("classTeacherTools").hidden = !canEditClass();
   $("classDeckCards").hidden = false;
   renderClassChoices();
-  renderClassPicks();
+  renderAssignmentChoices();
   renderTasks([{id:"sample",title:"Practise cadences",due_on:"2026-12-15",
     cards:{"seed-1":baseClassCards.get("seed-1")},done:[]}]);
   renderFeedback({students:[{id:"sample",nickname:"Sample student"}],messages:[
@@ -147,8 +164,9 @@ async function loadLearning() {
   const request = ++learningRequest;
   resetClassSession();
   pickedClassCards.clear();
-  renderClassPicks();
   classData = null;
+  $("classTaskSearch").value = "";
+  renderAssignmentChoices();
   $("classTeacherTools").hidden = true;
   $("classFeedbackForm").hidden = true;
   $("classDeckCards").hidden = true;
@@ -170,6 +188,7 @@ async function loadLearning() {
     $("classTeacherTools").hidden = !canEditClass();
     $("classDeckCards").hidden = false;
     renderClassChoices();
+    if (canEditClass()) renderAssignmentChoices();
     renderTasks(deck.data.tasks);
     if (feedback && !feedback.error) renderFeedback(feedback.data);
     else if (feedback) $("classFeedbackList").textContent = "Could not load private feedback.";
@@ -213,9 +232,11 @@ $("classRemoveCard").onclick = () => {
     writeClass("mr_save_class_card",{p_card:id,p_version:classVersion,p_value:null},"Card removed from the class deck.");
   }
 };
-$("classPickCard").onclick = () => {
-  if ($("learningCard").value) pickedClassCards.add($("learningCard").value);
-  renderClassPicks();
+$("classTaskSearch").oninput = renderAssignmentChoices;
+$("classClearPicks").onclick = () => {
+  pickedClassCards.clear();
+  renderAssignmentChoices();
+  $("classTaskSearch").focus();
 };
 $("classTaskForm").onsubmit = event => {
   event.preventDefault();

@@ -44,7 +44,7 @@
 <dialog id="updatesDialog" aria-labelledby="updatesTitle">
   <div class="account-heading"><h2 id="updatesTitle">Update log</h2><button type="button" data-close="updatesDialog" class="account-close" aria-label="Close update log">×</button></div>
   <article><h3><time datetime="2026-12-04">4 December 2026</time></h3>
-    <ul><li>Teachers can add, edit and remove cards in their shared class decks.</li><li>Teachers can assign selected cards with due dates and send private feedback.</li><li>Admins can preview student and teacher views with sample data.</li><li>Teachers have a Decks &amp; assignments tab and can create National 5 classes with National 3–5 concepts.</li></ul>
+    <ul><li>Teachers can add, edit and remove cards in their shared class decks.</li><li>Teachers can assign selected cards with due dates and send private feedback.</li><li>Admins can preview student and teacher views with sample data.</li><li>Teachers have a Decks &amp; assignments tab and can create National 5 classes with National 3–5 concepts.</li><li>Teachers can select several cards from a searchable checklist when assigning revision.</li></ul>
   </article>
 </dialog>
 <dialog id="classDeckDialog" aria-labelledby="classDeckTitle">
@@ -70,8 +70,17 @@
         <label for="classCardBack">Answer</label><textarea id="classCardBack" maxlength="2000" required></textarea>
         <div class="dialog-actions"><button type="submit" class="primary">Save card to class</button><button type="button" id="classNewCard">Add a card</button><button type="button" id="classRemoveCard">Remove from class</button></div>
       </form>
-      <form id="classTaskForm"><h3>Assign selected cards</h3><button type="button" id="classPickCard">Add this card to task</button>
-        <ul id="classPickedCards"></ul><label for="classTaskName">Task name</label><input id="classTaskName" maxlength="100" required>
+      <form id="classTaskForm"><h3>Assign selected cards</h3>
+        <label for="classTaskSearch">Search cards to assign</label><input type="search" id="classTaskSearch">
+        <fieldset class="assignment-cards">
+          <legend>Choose cards</legend>
+          <div id="classTaskChoices" class="assignment-choices"></div>
+        </fieldset>
+        <div class="dialog-actions">
+          <output id="classPickCount" aria-live="polite">0 cards selected</output>
+          <button type="button" id="classClearPicks" disabled>Clear selection</button>
+        </div>
+        <label for="classTaskName">Task name</label><input id="classTaskName" maxlength="100" required>
         <label for="classTaskDue">Due date</label><input id="classTaskDue" type="date" required>
         <button type="submit" class="primary">Assign revision</button>
       </form>
