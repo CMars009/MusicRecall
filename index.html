@@ -19,6 +19,7 @@
 <button type="button" id="libraryTab">Library</button>
 <button type="button" id="reviewTab" hidden>Review</button>
 <button type="button" id="statsTab" hidden>Stats and nerd stuff</button>
+<button type="button" id="manageClassTab" hidden>Decks &amp; assignments</button>
 <button type="button" id="classDeckOpen" hidden>Class decks</button>
 </nav>
 <div class="utilities"><button id="accountOpen">Account</button><button id="contactOpen" type="button">Contact</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
@@ -43,12 +44,13 @@
 <dialog id="updatesDialog" aria-labelledby="updatesTitle">
   <div class="account-heading"><h2 id="updatesTitle">Update log</h2><button type="button" data-close="updatesDialog" class="account-close" aria-label="Close update log">×</button></div>
   <article><h3><time datetime="2026-12-04">4 December 2026</time></h3>
-    <ul><li>Teachers can add, edit and remove cards in their shared class decks.</li><li>Teachers can assign selected cards with due dates and send private feedback.</li><li>Admins can preview student and teacher views with sample data.</li></ul>
+    <ul><li>Teachers can add, edit and remove cards in their shared class decks.</li><li>Teachers can assign selected cards with due dates and send private feedback.</li><li>Admins can preview student and teacher views with sample data.</li><li>Teachers have a Decks &amp; assignments tab and can create National 5 classes with National 3–5 concepts.</li></ul>
   </article>
 </dialog>
 <dialog id="classDeckDialog" aria-labelledby="classDeckTitle">
   <div class="account-heading"><h2 id="classDeckTitle">Class decks and revision</h2><button type="button" data-close="classDeckDialog" class="account-close" aria-label="Close class decks">×</button></div>
   <p id="classPreviewNotice" hidden>Preview uses sample cards and saves nothing.</p>
+  <div id="classLearning">
   <label for="learningClass">Class</label><select id="learningClass"></select>
   <p id="learningStatus" role="status"></p>
   <section id="classTasks"><h3>Revision tasks</h3><div id="classTaskList"></div></section>
@@ -80,6 +82,7 @@
     <button type="button" id="classReveal">Show answer</button><div id="classRatings" class="dialog-actions" hidden></div>
     <button type="button" id="classStopPractice">Back to class deck</button>
   </section>
+  </div>
 </dialog>
 <main id="main" class="layout" inert>
 <aside id="deckSidebar" class="sidebar" aria-label="Deck filters">
@@ -169,6 +172,9 @@
     </section>
   </div>
 </section>
+<section id="manageClassPage" hidden aria-labelledby="manageClassTitle">
+  <h1 id="manageClassTitle">Decks &amp; assignments</h1>
+</section>
 </main>
 <dialog id="editor"><form id="editForm"><h2 id="editTitle">Add card</h2>
 <label for="editFront">Concept or question</label><input id="editFront" name="front" required maxlength="200">
@@ -238,7 +244,12 @@
 </form>
 <p id="usernameResult" role="status"></p>
 </details>
-<form id="createClass"><label for="className">New class name</label><input id="className" name="name" required maxlength="80"><button type="submit">Create class</button></form>
+<form id="createClass">
+  <label for="className">New class name</label><input id="className" name="name" required maxlength="80">
+  <label for="classLevel">Class level</label>
+  <select id="classLevel" name="level"><option value="higher">Higher (National 3 to Higher)</option><option value="nat5">National 5 (National 3 to National 5)</option></select>
+  <button type="submit">Create class</button>
+</form>
 <label for="classSelect">Your classes</label><select id="classSelect"></select>
 <p id="classCode"></p><button id="refreshClass" type="button" hidden>Refresh progress</button>
 <details id="deleteClassDetails" class="delete-controls" hidden><summary>Delete this class</summary>

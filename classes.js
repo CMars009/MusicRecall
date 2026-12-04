@@ -13,9 +13,10 @@ const learnStatus = text => { $("learningStatus").textContent = text; };
 const canEditClass = () => classPreview ? classPreview === "teacher" : Boolean(activeClass()?.teacher);
 const activeClass = () => learningClasses.find(item=>item.id === $("learningClass").value);
 
-function effectiveClassDeck(changes) {
-  const cards = new Map(baseClassCards);
+function effectiveClassDeck(changes, level = "higher") {
+  const cards = new Map([...baseClassCards].filter(([,card]) => level !== "nat5" || card.level !== "Higher"));
   for (const [id,change] of Object.entries(changes)) {
+    if (baseClassCards.has(id) && !cards.has(id)) continue;
     if (change === null) cards.delete(id);
     else cards.set(id,{...cards.get(id),id,front:change.front,back:change.back});
   }
@@ -146,6 +147,7 @@ async function loadLearning() {
   resetClassSession();
   pickedClassCards.clear();
   renderClassPicks();
+  classData = null;
   $("classTeacherTools").hidden = true;
   $("classFeedbackForm").hidden = true;
   $("classDeckCards").hidden = true;
@@ -163,7 +165,7 @@ async function loadLearning() {
     if (request !== learningRequest) return;
     if (deck.error) throw deck.error;
     classVersion = deck.data.version;
-    classData = effectiveClassDeck(deck.data.changes);
+    classData = effectiveClassDeck(deck.data.changes,item.level);
     $("classTeacherTools").hidden = !canEditClass();
     $("classDeckCards").hidden = false;
     renderClassChoices();
@@ -238,14 +240,36 @@ $("classFeedbackForm").onsubmit = async event => {
 function openClassDeck(role = "") {
   classPreview = role;
   stopAudio();
+  $("classDeckDialog").append($("classLearning"));
   $("classPreviewNotice").hidden = !role;
+  populateLearningClasses(false);
   $("classDeckDialog").showModal();
   $("learningClass").disabled = Boolean(role);
   loadLearning();
 }
 
+function populateLearningClasses(teacher) {
+  const prior = $("learningClass").value;
+  const classes = learningClasses.filter(item => item.teacher === teacher);
+  $("learningClass").replaceChildren(...classes.map(item =>
+    new Option(item.name + " · " + (item.level === "nat5" ? "National 5" : "Higher"),item.id)
+  ));
+  if (classes.some(item => item.id === prior)) $("learningClass").value = prior;
+}
+
 $("updatesOpen").onclick = () => $("updatesDialog").showModal();
 $("classDeckOpen").onclick = () => openClassDeck();
+$("manageClassTab").onclick = () => {
+  if (!accountUserId || $("manageClassTab").hidden) return;
+  classPreview = "";
+  $("manageClassPage").append($("classLearning"));
+  $("learningClass").disabled = false;
+  populateLearningClasses(true);
+  if (tab === "stats" && $("statsClass").value) $("learningClass").value = $("statsClass").value;
+  tab = "manageClass";
+  resetCard();
+  loadLearning();
+};
 $("previewTeacher").onclick = () => { $("accountDialog").close(); openClassDeck("teacher"); };
 $("previewStudent").onclick = () => { $("accountDialog").close(); openClassDeck("student"); };
 $("learningClass").onchange = () => { $("teacherFeedback").value=""; loadLearning(); };
@@ -255,12 +279,14 @@ $("classDeckDialog").addEventListener("close",()=>{
   ++learningRequest;
   $("teacherFeedback").value="";
   resetClassSession();
+  if (tab === "manageClass") $("manageClassTab").click();
 });
 
 document.addEventListener("musicrecall-account-changed",()=>{
   ++learningRequest;
   learningClasses = [];
   $("classDeckOpen").hidden = true;
+  $("manageClassTab").hidden = true;
   $("adminPreview").hidden = true;
   if ($("classDeckDialog").open) $("classDeckDialog").close();
 });
@@ -268,11 +294,13 @@ document.addEventListener("musicrecall-classes-loaded",async event=>{
   const user = accountUserId;
   if (!user) return;
   const {is_teacher,teaching,joined} = event.detail;
-  const prior = $("learningClass").value;
   learningClasses = [...teaching.map(item=>({...item,teacher:true})),...joined.map(item=>({...item,teacher:false}))];
-  $("learningClass").replaceChildren(...learningClasses.map(item=>new Option(item.name,item.id)));
-  if (learningClasses.some(item=>item.id===prior)) $("learningClass").value=prior;
-  $("classDeckOpen").hidden = !(is_teacher || joined.length);
+  $("classDeckOpen").hidden = !joined.length;
+  $("manageClassTab").hidden = !is_teacher;
+  if (tab === "manageClass" && !$("classDeckDialog").open) {
+    populateLearningClasses(true);
+    loadLearning();
+  }
   try {
     const {data,error}=await accountClient.rpc("mr_is_admin");
     if(user===accountUserId) $("adminPreview").hidden=Boolean(error || !data);

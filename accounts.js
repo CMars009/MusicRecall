@@ -78,7 +78,7 @@ async function showAccount(session) {
   $("statsClass").replaceChildren();
   $("statsContent").hidden = true;
   classStats = [];
-  if (tab === "stats" || tab === "review") tab = "study";
+  if (tab === "stats" || tab === "review" || tab === "manageClass") tab = "study";
   accountUserId = user;
   document.dispatchEvent(new Event("musicrecall-account-changed"));
   accountLoading = Boolean(user);
@@ -635,7 +635,7 @@ $("createClass").onsubmit = async event => {
   const submit = event.submitter;
   submit.disabled = true;
   try {
-    if (await classAction("mr_create_class", { p_name: name }, "Class created. Choose it to see the code.")) $("createClass").reset();
+    if (await classAction("mr_create_class", { p_name: name, p_level: $("classLevel").value }, "Class created. Choose it to see the code.")) $("createClass").reset();
   } finally {
     submit.disabled = false;
   }

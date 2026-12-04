@@ -161,17 +161,19 @@ function renderCategories(base) {
 function render() {
   const isStats = tab === "stats";
   const isReview = tab === "review";
-  $("main").classList.toggle("stats-view", isStats || isReview);
-  $("deckSidebar").hidden = $("studyWorkspace").hidden = isStats || isReview;
+  const isManageClass = tab === "manageClass";
+  $("main").classList.toggle("stats-view", isStats || isReview || isManageClass);
+  $("deckSidebar").hidden = $("studyWorkspace").hidden = isStats || isReview || isManageClass;
   $("statsPage").hidden = !isStats;
   $("reviewPage").hidden = !isReview;
-  for (const item of ["study", "library", "review", "stats"]) {
+  $("manageClassPage").hidden = !isManageClass;
+  for (const item of ["study", "library", "review", "stats", "manageClass"]) {
     if (item === tab) $(item + "Tab").setAttribute("aria-current", "page");
     else $(item + "Tab").removeAttribute("aria-current");
   }
   clearTimeout(dueTimer);
   if (isReview) { renderPersonalReview(); return; }
-  if (isStats) return;
+  if (isStats || isManageClass) return;
   const cards = filtered();
   const isStudy = tab === "study";
   $("study").hidden = !isStudy;

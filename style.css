@@ -46,7 +46,8 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 .stats-table td:not(:first-child){font-variant-numeric:tabular-nums}
 #updatesOpen{display:block;margin:.8rem auto}
 #classDeckDialog{width:min(94vw,760px)}
-#classDeckDialog section,#classTaskForm,#classPractise{margin-top:1rem}
+#classLearning section,#classTaskForm,#classPractise{margin-top:1rem}
+#classLearning{max-width:760px}
 #classTaskList details{padding:.6rem 0;border-bottom:1px solid var(--line)}
 #classPracticeBack{white-space:pre-wrap;overflow-wrap:anywhere}
 .personal-review{list-style:none;padding:0;margin:.9rem 0}
