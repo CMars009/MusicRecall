@@ -44,6 +44,11 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 .stats-table{width:100%;border-collapse:collapse;text-align:left}
 .stats-table th,.stats-table td{padding:.5rem;border-bottom:1px solid var(--line)}
 .stats-table td:not(:first-child){font-variant-numeric:tabular-nums}
+#updatesOpen{display:block;margin:.8rem auto}
+#classDeckDialog{width:min(94vw,760px)}
+#classDeckDialog section,#classTaskForm,#classPractise{margin-top:1rem}
+#classTaskList details{padding:.6rem 0;border-bottom:1px solid var(--line)}
+#classPracticeBack{white-space:pre-wrap;overflow-wrap:anywhere}
 .personal-review{list-style:none;padding:0;margin:.9rem 0}
 .personal-review li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:.65rem .8rem;margin:.45rem 0}
 .personal-review p{font-size:.88rem;color:var(--muted)}

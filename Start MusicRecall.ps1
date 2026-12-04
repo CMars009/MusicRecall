@@ -11,8 +11,8 @@ $types = @{
     'examples.js' = 'text/javascript; charset=utf-8'
     'listening.js' = 'text/javascript; charset=utf-8'
     'accounts.js' = 'text/javascript; charset=utf-8'
+    'classes.js' = 'text/javascript; charset=utf-8'
     'account-config.js' = 'text/javascript; charset=utf-8'
-    'homework.js' = 'text/javascript; charset=utf-8'
 }
 
 try {

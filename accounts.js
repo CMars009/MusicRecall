@@ -80,6 +80,7 @@ async function showAccount(session) {
   classStats = [];
   if (tab === "stats" || tab === "review") tab = "study";
   accountUserId = user;
+  document.dispatchEvent(new Event("musicrecall-account-changed"));
   accountLoading = Boolean(user);
   state = loadScopedState(user);
   applyTheme();
@@ -125,6 +126,7 @@ async function loadClasses() {
   if (error) { accountStatus("Could not load classes. Check the connection and database setup."); return; }
   const priorClass = $("classSelect").value;
   $("teacherPanel").hidden = !data.is_teacher;
+  document.dispatchEvent(new CustomEvent("musicrecall-classes-loaded",{detail:data}));
   $("statsTab").hidden = !data.is_teacher;
   $("reviewTab").hidden = data.is_teacher;
   const priorStats = $("statsClass").value;

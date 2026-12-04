@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="cards.js"></script><script defer src="examples.js"></script><script defer src="listening.js"></script><script defer src="app.js"></script>
 <script defer src="account-config.js"></script><script defer src="accounts.js"></script>
+<script defer src="classes.js"></script>
 </head>
 <body class="locked-study">
 <a class="skip" href="#main">Skip to study area</a>
@@ -18,6 +19,7 @@
 <button type="button" id="libraryTab">Library</button>
 <button type="button" id="reviewTab" hidden>Review</button>
 <button type="button" id="statsTab" hidden>Stats and nerd stuff</button>
+<button type="button" id="classDeckOpen" hidden>Class decks</button>
 </nav>
 <div class="utilities"><button id="accountOpen">Account</button><button id="contactOpen" type="button">Contact</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
 </div></header>
@@ -37,6 +39,48 @@
     </ul>
   </section>
 </section>
+<button id="updatesOpen" type="button">Update log</button>
+<dialog id="updatesDialog" aria-labelledby="updatesTitle">
+  <div class="account-heading"><h2 id="updatesTitle">Update log</h2><button type="button" data-close="updatesDialog" class="account-close" aria-label="Close update log">×</button></div>
+  <article><h3><time datetime="2026-12-04">4 December 2026</time></h3>
+    <ul><li>Teachers can add, edit and remove cards in their shared class decks.</li><li>Teachers can assign selected cards with due dates and send private feedback.</li><li>Admins can preview student and teacher views with sample data.</li></ul>
+  </article>
+</dialog>
+<dialog id="classDeckDialog" aria-labelledby="classDeckTitle">
+  <div class="account-heading"><h2 id="classDeckTitle">Class decks and revision</h2><button type="button" data-close="classDeckDialog" class="account-close" aria-label="Close class decks">×</button></div>
+  <p id="classPreviewNotice" hidden>Preview uses sample cards and saves nothing.</p>
+  <label for="learningClass">Class</label><select id="learningClass"></select>
+  <p id="learningStatus" role="status"></p>
+  <section id="classTasks"><h3>Revision tasks</h3><div id="classTaskList"></div></section>
+  <section id="classFeedback"><h3>Private feedback</h3>
+    <form id="classFeedbackForm" hidden>
+      <label for="feedbackStudent">Student</label><select id="feedbackStudent" required></select>
+      <label for="teacherFeedback">Revision feedback</label><textarea id="teacherFeedback" maxlength="2000" required></textarea>
+      <button type="submit">Send feedback to this student</button>
+    </form>
+    <ul id="classFeedbackList"></ul>
+  </section>
+  <section id="classDeckCards"><h3>Class deck</h3>
+    <label for="classCardSearch">Find a card</label><input type="search" id="classCardSearch">
+    <label for="learningCard">Card</label><select id="learningCard"></select>
+    <div id="classTeacherTools" hidden>
+      <form id="classCardForm"><label for="classCardFront">Front</label><input id="classCardFront" maxlength="200" required>
+        <label for="classCardBack">Answer</label><textarea id="classCardBack" maxlength="2000" required></textarea>
+        <div class="dialog-actions"><button type="submit" class="primary">Save card to class</button><button type="button" id="classNewCard">Add a card</button><button type="button" id="classRemoveCard">Remove from class</button></div>
+      </form>
+      <form id="classTaskForm"><h3>Assign selected cards</h3><button type="button" id="classPickCard">Add this card to task</button>
+        <ul id="classPickedCards"></ul><label for="classTaskName">Task name</label><input id="classTaskName" maxlength="100" required>
+        <label for="classTaskDue">Due date</label><input id="classTaskDue" type="date" required>
+        <button type="submit" class="primary">Assign revision</button>
+      </form>
+    </div>
+    <button type="button" id="classPractise">Practise selected card</button>
+  </section>
+  <section id="classPractice" hidden><h3 id="classPracticeFront"></h3><p id="classPracticeBack" hidden></p>
+    <button type="button" id="classReveal">Show answer</button><div id="classRatings" class="dialog-actions" hidden></div>
+    <button type="button" id="classStopPractice">Back to class deck</button>
+  </section>
+</dialog>
 <main id="main" class="layout" inert>
 <aside id="deckSidebar" class="sidebar" aria-label="Deck filters">
 <div class="filters-head"><h2>Your decks</h2><button class="quiet" id="resetFilters">Reset</button></div>
@@ -164,6 +208,7 @@
 <div id="signedIn" hidden>
 <p id="accountEmail"></p>
 <button id="signOut" type="button">Sign out</button>
+<details id="adminPreview" hidden><summary>Admin role preview</summary><p>Use sample data to check the class screens.</p><div class="dialog-actions"><button id="previewTeacher" type="button">Preview teacher</button><button id="previewStudent" type="button">Preview student</button></div></details>
 <details id="deleteAccountDetails" class="delete-controls"><summary>Delete account</summary>
 <form id="deleteAccountForm">
 <p>This permanently removes your account and saved revision history. If you own classes, those classes will be deleted. Other students keep their accounts and their own reviews.</p>
