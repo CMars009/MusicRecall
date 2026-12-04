@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Study Scottish Higher Music with editable flashcards, audio and spaced repetition.">
+<title>MusicRecall · Higher Music Flashcards</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="cards.js"></script><script defer src="examples.js"></script><script defer src="listening.js"></script><script defer src="app.js"></script>
+<script defer src="account-config.js"></script><script defer src="accounts.js"></script>
+</head>
+<body class="locked-study">
+<a class="skip" href="#main">Skip to study area</a>
+<header class="top"><div class="top-inner">
+<div class="brand"><span class="logo" aria-hidden="true">♫</span> MusicRecall</div>
+<nav aria-label="Main navigation">
+<button type="button" id="studyTab" aria-current="page">Study</button>
+<button type="button" id="libraryTab">Library</button>
+<button type="button" id="reviewTab" hidden>Review</button>
+<button type="button" id="statsTab" hidden>Stats and nerd stuff</button>
+</nav>
+<div class="utilities"><button id="accountOpen">Account</button><button id="contactOpen" type="button">Contact</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
+</div></header>
+<section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
+  <div class="welcome-inner">
+    <span class="logo welcome-logo" aria-hidden="true">♫</span>
+    <h1 id="welcomeTitle">MusicRecall</h1>
+    <p>Revise Scottish Higher Music with flashcards from National 3 to Higher. Test what you remember, listen to musical examples, and review cards again as they become due.</p>
+    <button type="button" id="welcomeAccount" class="primary">Sign in or create an account</button>
+  </div>
+  <section class="coming-soon" aria-labelledby="comingSoonTitle">
+    <h2 id="comingSoonTitle">Coming soon</h2>
+    <ul>
+      <li>Past papers and marking instructions</li>
+      <li>Listening practice questions with audio</li>
+      <li>Quick quizzes and more revision resources</li>
+    </ul>
+  </section>
+</section>
+<main id="main" class="layout" inert>
+<aside id="deckSidebar" class="sidebar" aria-label="Deck filters">
+<div class="filters-head"><h2>Your decks</h2><button class="quiet" id="resetFilters">Reset</button></div>
+<label for="readingFont">Reading font</label>
+<select id="readingFont"><option value="">Default</option><option value="verdana">Verdana</option><option value="arial">Arial</option><option value="trebuchet">Trebuchet MS</option></select>
+<label for="search">Search cards</label><input id="search" type="search" placeholder="e.g. plagal cadence">
+<label for="level">Qualification level</label><select id="level"></select>
+<label for="era">Musical era or tradition</label><select id="era"></select>
+<div class="categories"><h3>Categories</h3><div id="categories"></div></div>
+<button id="add" class="outline">+ Add card</button>
+</aside>
+<section id="studyWorkspace" class="workspace" aria-labelledby="title">
+<div class="intro"><div class="section-label">SCOTTISH HIGHER MUSIC</div><h1 id="title">Study flashcards</h1><p id="subtitle">Recall the concept, flip the card and rate your answer.</p></div>
+<div id="homeAccount" class="home-account" hidden>
+  <p id="homeUsername"></p>
+  <a class="youtube-link" href="https://www.youtube.com/watch?v=Aq5WXmQQooo" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+</div>
+<div class="stats" aria-label="Deck progress">
+<div><span>Ready to study</span><strong id="ready">0</strong></div>
+<div><span>Reviewed</span><strong id="reviewed">0</strong></div>
+<div><span>Cards in deck</span><strong id="total">0</strong></div>
+</div>
+<p id="notice" role="status"></p>
+<section id="study" aria-label="Flashcard">
+<div id="studyControls"><label for="reviewMode">Session</label><select id="reviewMode"><option value="due">New and due cards</option><option value="all">Browse all cards</option></select></div>
+<div id="studyCard">
+  <div class="card"><div class="card-meta"><span id="cardLevel"></span><span id="cardCategory"></span></div>
+  <div id="face" class="face" aria-live="polite"><span id="faceLabel"></span><h2 id="front"></h2><p id="back" hidden></p></div>
+  <div id="recallInput">
+    <label for="recallAttempt">Your answer <span>(optional)</span></label>
+    <textarea id="recallAttempt" rows="3" maxlength="2000" spellcheck="false" autocomplete="off" placeholder="Write what you remember…"></textarea>
+  </div>
+  <div id="recallComparison" class="recall-comparison" hidden>
+    <h3>Your answer</h3><p id="recallResponse"></p>
+  </div>
+  <div id="videoExamples" hidden></div>
+  <div class="card-foot"><span id="cardEra"></span><button id="flip" class="primary">Show answer</button></div></div>
+  <div class="listen"><button id="narrate" hidden>▶ Read answer</button><button id="example" hidden>♫ Play example</button><button id="stop" hidden>Stop audio</button><button id="previous" hidden>Previous card</button><button id="next" hidden>Next card</button></div>
+  <div id="ratings" class="ratings" hidden></div>
+  <p class="keys">Use Ctrl+Enter in the answer box to reveal. After revealing, keys 1–4 rate your recall.</p>
+</div>
+<div class="empty" id="empty" hidden><h2 id="emptyTitle"></h2><p id="emptyDetail"></p></div>
+</section>
+<section id="library" hidden aria-label="Card library"><ul id="cardList"></ul></section>
+<footer><span id="progressStorage" role="status">Progress is saved in this browser.</span><a href="https://www.sqa.org.uk/files_ccc/h-course-spec-music.pdf#page=6">Official concept lists</a></footer>
+</section>
+<section id="reviewPage" hidden aria-labelledby="reviewTitle">
+  <h1 id="reviewTitle">Your review list</h1>
+  <p>See cards you rated Again or Hard and cards due for another review.</p>
+  <div class="stats" id="reviewSummary"></div>
+  <ul id="personalReviewCards" class="personal-review"></ul>
+  <details id="motivationAlbum" class="stats-panel review-album">
+    <summary>Shrek’s motivation album</summary>
+    <div id="reviewAlbum" class="review-album-grid"></div>
+  </details>
+  <template id="motivationPhotos">
+    <figure>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Shrek_%26_Fiona.jpg" alt="Shrek and Fiona costumed characters together" loading="lazy" referrerpolicy="no-referrer">
+      <figcaption>One tricky card at a time. <small><a href="https://commons.wikimedia.org/wiki/File:Shrek_%26_Fiona.jpg" target="_blank" rel="noopener noreferrer">Gerard McGovern, CC BY 2.0</a></small></figcaption>
+    </figure>
+    <figure>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/Yoma97.jpg" alt="A person dressed as Shrek" loading="lazy" referrerpolicy="no-referrer">
+      <figcaption>Revision has layers. Come back to a tough card tomorrow. <small><a href="https://commons.wikimedia.org/wiki/File:Yoma97.jpg" target="_blank" rel="noopener noreferrer">Starkiller50187, CC BY-SA 4.0</a></small></figcaption>
+    </figure>
+  </template>
+</section>
+<section id="statsPage" hidden aria-labelledby="statsTitle">
+  <h1 id="statsTitle">Stats and nerd stuff</h1>
+  <div class="class-stats-controls">
+    <div><label for="statsClass">Class</label><select id="statsClass"></select></div>
+    <button type="button" id="refreshStats">Refresh stats</button>
+  </div>
+  <p id="statsStatus" role="status"></p>
+  <div id="statsContent" hidden>
+    <div class="stats" id="classSummary"></div>
+    <p class="stats-note">Each student’s latest rating counts once per card. Again and Hard mean “needs practice.” Good and Easy mean “feels confident.” Reviews made before ratings were recorded count towards coverage only.</p>
+    <div class="class-charts">
+      <section class="stats-panel"><h2>Needs more practice</h2><ol id="practiceChart" class="card-chart"></ol></section>
+      <section class="stats-panel"><h2>Feels confident</h2><ol id="confidenceChart" class="card-chart"></ol></section>
+    </div>
+    <section class="stats-panel">
+      <h2>Card breakdown</h2>
+      <label for="statsSearch">Find a reviewed card</label><input type="search" id="statsSearch" placeholder="e.g. Plagal cadence">
+      <div class="stats-table-wrap"><table class="stats-table"><thead><tr><th scope="col">Card</th><th scope="col">Students reviewed</th><th scope="col">Needs practice</th><th scope="col">Feels confident</th><th scope="col">No rating recorded</th></tr></thead>
+      <tbody id="statsRows"></tbody></table></div>
+    </section>
+  </div>
+</section>
+</main>
+<dialog id="editor"><form id="editForm"><h2 id="editTitle">Add card</h2>
+<label for="editFront">Concept or question</label><input id="editFront" name="front" required maxlength="200">
+<label for="editBack">Answer</label><textarea id="editBack" name="back" required maxlength="2000" rows="5"></textarea>
+<label for="editLevel">Qualification level</label><select id="editLevel" name="level"></select>
+<label for="editCategory">Category</label><select id="editCategory" name="category"></select>
+<label for="editEra">Musical era or tradition</label><select id="editEra" name="era"></select>
+<div class="dialog-actions"><button type="button" data-close="editor">Cancel</button><button type="submit" class="primary">Save card</button></div></form></dialog>
+<dialog id="share"><h2>Share a deck</h2><p id="shareSummary"></p><p>Send the exported file to a classmate. They can open MusicRecall and import it here. The file contains card text and labels.</p>
+<div class="dialog-actions"><button id="export" class="primary">Export cards</button><button id="import">Import cards</button></div>
+<input id="importFile" type="file" accept=".json,application/json" hidden><p id="shareStatus" role="status"></p>
+<div class="dialog-actions"><button data-close="share">Close</button></div></dialog>
+<audio id="recording" preload="none" hidden></audio>
+<dialog id="contactDialog" aria-labelledby="contactTitle">
+  <div class="account-heading"><h2 id="contactTitle">Contact MusicRecall</h2><button type="button" data-close="contactDialog" aria-label="Close contact window" class="account-close">×</button></div>
+  <p>A note from the creator</p>
+  <blockquote>I will probobly ignore them so speak to me in person but if something doesnt work its chat gpts fault</blockquote>
+  <p id="contactGuest">Sign in to send a complaint or report a problem.</p>
+  <form id="contactForm" hidden>
+    <label for="contactMessage">Your complaint or feedback</label><textarea id="contactMessage" rows="5" maxlength="2000" required></textarea>
+    <p>Please leave out names, email addresses and other personal details.</p>
+    <button type="submit" class="primary">Send feedback</button>
+  </form>
+  <p id="contactStatus" role="status"></p>
+</dialog>
+<dialog id="accountDialog" aria-labelledby="accountTitle">
+<div class="account-heading"><h2 id="accountTitle">MusicRecall account</h2><button type="button" data-close="accountDialog" aria-label="Close account window" class="account-close">×</button></div>
+<p id="accountStatus" role="status"></p>
+<form id="authForm" hidden>
+<label for="authEmail">Username</label><input id="authEmail" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<label for="authPassword">Password</label><input id="authPassword" type="password" name="password" autocomplete="current-password" required>
+<label for="registerRole">Account type for sign-up</label><select id="registerRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+<div id="teacherInviteFields" hidden><label for="teacherInvite">Teacher invite phrase</label><input id="teacherInvite" type="password" autocomplete="off" maxlength="200"></div>
+<p>Use a username and password to start studying. Teachers need the invite phrase from the site owner.</p>
+<div class="dialog-actions"><button type="submit" value="signin" class="primary">Sign in</button><button type="submit" value="signup">Create account</button></div>
+</form>
+<div id="signedIn" hidden>
+<p id="accountEmail"></p>
+<button id="signOut" type="button">Sign out</button>
+<details id="deleteAccountDetails" class="delete-controls"><summary>Delete account</summary>
+<form id="deleteAccountForm">
+<p>This permanently removes your account and saved revision history. If you own classes, those classes will be deleted. Other students keep their accounts and their own reviews.</p>
+<label for="deleteAccountPassword">Current password</label><input id="deleteAccountPassword" type="password" autocomplete="current-password" required>
+<label for="deleteAccountConfirm">Type DELETE to confirm</label><input id="deleteAccountConfirm" autocomplete="off" spellcheck="false" pattern="DELETE" required>
+<button type="submit" class="danger">Permanently delete my account</button>
+</form>
+</details>
+<details id="changePassword" hidden><summary>Change password</summary>
+<form id="changeUsernamePassword"><label for="newUsernamePassword">New password</label><input id="newUsernamePassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button type="submit">Save password</button></form>
+</details>
+<form id="joinClass">
+<h3>Join a class</h3>
+<p>Your teacher can see your nickname and review totals for this account.</p>
+<label for="joinCode">Class code</label><input id="joinCode" name="code" required maxlength="16" spellcheck="false" autocomplete="off">
+<label for="classNickname">Nickname your teacher will recognise</label><input id="classNickname" name="nickname" required maxlength="50">
+<button type="submit">Join class</button>
+</form>
+<ul id="joinedClasses"></ul>
+<section id="teacherPanel" hidden aria-labelledby="teacherTitle">
+<h3 id="teacherTitle">Teacher dashboard</h3>
+<details id="manageUsernames" hidden>
+<summary>Student usernames</summary>
+<form id="manageUsernameForm">
+<label for="studentUsername">Student username <span>(3–24 letters, numbers or underscores)</span></label><input id="studentUsername" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="3" maxlength="24" required>
+<div class="dialog-actions"><button type="submit" value="create">Create student username</button><button type="submit" value="reset">Reset student password</button></div>
+</form>
+<p id="usernameResult" role="status"></p>
+</details>
+<form id="createClass"><label for="className">New class name</label><input id="className" name="name" required maxlength="80"><button type="submit">Create class</button></form>
+<label for="classSelect">Your classes</label><select id="classSelect"></select>
+<p id="classCode"></p><button id="refreshClass" type="button" hidden>Refresh progress</button>
+<details id="deleteClassDetails" class="delete-controls" hidden><summary>Delete this class</summary>
+<form id="deleteClassForm">
+<p>This permanently removes the class and its join code. Students keep their accounts and personal revision history.</p>
+<label for="deleteClassConfirm">Type the class name to confirm</label><input id="deleteClassConfirm" autocomplete="off" maxlength="80" required>
+<button type="submit" class="danger">Permanently delete this class</button>
+</form>
+</details>
+<div id="classReport" aria-live="polite"></div>
+<div id="revisionDetails"></div>
+</section>
+</div>
+</dialog>
+</body></html>
