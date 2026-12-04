@@ -20,6 +20,24 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 .welcome .coming-soon p{margin:.35rem 0 0;max-width:none}
 .account-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .account-close{min-width:42px;font-size:1.45rem;line-height:1;padding:.3rem}
+.layout.stats-view{display:block}
+.top nav{flex-wrap:wrap}
+.class-stats-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem}
+.class-stats-controls>div{flex:1;max-width:23rem}
+.stats-note,#statsStatus{margin:.7rem 0;color:var(--muted)}
+.class-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:.75rem;margin:.85rem 0}
+.stats-panel{background:var(--panel);padding:1rem;border:1px solid var(--line);border-radius:14px}
+.card-chart{margin:.55rem 0 0;padding:0;list-style:none}
+.card-chart li+li{margin-top:.65rem}
+.chart-label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.15rem .5rem}
+.chart-label span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}
+.chart-track{height:.65rem;background:var(--soft);border-radius:1rem;overflow:hidden;margin-top:.22rem}
+.chart-bar{height:100%;background:#bc641a}
+#confidenceChart .chart-bar{background:#168068}
+.stats-table-wrap{overflow:auto;margin-top:.6rem}
+.stats-table{width:100%;border-collapse:collapse;text-align:left}
+.stats-table th,.stats-table td{padding:.5rem;border-bottom:1px solid var(--line)}
+.stats-table td:not(:first-child){font-variant-numeric:tabular-nums}
 .home-account{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.8rem}
 .home-account p{color:var(--muted);overflow-wrap:anywhere}
 .youtube-link{display:inline-flex;align-items:center;min-height:42px;padding:.4rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:650}

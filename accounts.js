@@ -1,6 +1,8 @@
 let accountClient;
 let authGeneration = 0;
 let reportGeneration = 0;
+let statsGeneration = 0;
+let classStats = [];
 const pendingReviews = new Map();
 
 const accountStatus = message => { $("accountStatus").textContent = message; };
@@ -66,6 +68,12 @@ async function showAccount(session) {
 
   const generation = ++authGeneration;
   ++reportGeneration;
+  ++statsGeneration;
+  $("statsTab").hidden = true;
+  $("statsClass").replaceChildren();
+  $("statsContent").hidden = true;
+  classStats = [];
+  if (tab === "stats") tab = "study";
   accountUserId = user;
   accountLoading = Boolean(user);
   state = loadScopedState(user);
@@ -99,7 +107,7 @@ async function showAccount(session) {
   } finally {
     if (generation === authGeneration) accountLoading = false;
   }
-  if (generation === authGeneration && $("accountDialog").open) await loadClasses();
+  if (generation === authGeneration) await loadClasses();
 }
 
 async function loadClasses() {
@@ -110,6 +118,10 @@ async function loadClasses() {
   if (error) { accountStatus("Could not load classes. Check the connection and database setup."); return; }
   const priorClass = $("classSelect").value;
   $("teacherPanel").hidden = !data.is_teacher;
+  $("statsTab").hidden = !data.is_teacher;
+  const priorStats = $("statsClass").value;
+  $("statsClass").replaceChildren(...data.teaching.map(item => new Option(item.name, item.id)));
+  if (data.teaching.some(item => item.id === priorStats)) $("statsClass").value = priorStats;
   $("manageUsernames").hidden = !data.is_teacher;
   $("joinedClasses").replaceChildren(...data.joined.map(item => {
     const row = document.createElement("li");
@@ -127,7 +139,104 @@ async function loadClasses() {
   }));
   $("classSelect").value = data.teaching.some(item => item.id === priorClass) ? priorClass : "";
   await loadReport();
+  if (tab === "stats") await loadStats();
 }
+
+const statsNames = new Map(starterCards.map(card => [card.id, card]));
+function statsElement(tag, text, className) {
+  const item = document.createElement(tag);
+  if (text) item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+
+function renderChart(id, field) {
+  const sorted = classStats.filter(card => card[field] > 0).sort((a, b) =>
+    b[field] - a[field] || b[field] / b.ratings - a[field] / a.ratings || a.name.localeCompare(b.name)
+  ).slice(0, 6);
+  $(id).replaceChildren(...sorted.map(card => {
+    const ratio = Math.round(card[field] / card.ratings * 100);
+    const row = statsElement("li");
+    const label = statsElement("div", "", "chart-label");
+    label.append(statsElement("span", card.name), statsElement("span", card[field] + "/" + card.ratings + " · " + ratio + "%"));
+    const track = statsElement("div", "", "chart-track");
+    track.setAttribute("aria-hidden", "true");
+    const bar = statsElement("div", "", "chart-bar");
+    bar.style.width = ratio + "%";
+    track.append(bar);
+    row.append(label, track);
+    return row;
+  }));
+  if (!sorted.length) $(id).append(statsElement("li", "No matching ratings yet."));
+}
+
+function renderStatsRows() {
+  const term = $("statsSearch").value.trim().toLowerCase();
+  const rows = classStats.filter(card => [card.name, card.level, card.category].some(value => value.toLowerCase().includes(term)));
+  $("statsRows").replaceChildren(...rows.map(card => {
+    const row = document.createElement("tr");
+    const name = statsElement("th", card.name);
+    name.scope = "row";
+    row.append(name, ...[card.learners, card.needs_practice, card.confident, card.learners - card.ratings]
+      .map(value => statsElement("td", String(value))));
+    return row;
+  }));
+  if (!rows.length) {
+    const row = document.createElement("tr");
+    const empty = statsElement("td", term ? "No reviewed cards match your search." : "No starter cards reviewed yet.");
+    empty.colSpan = 5;
+    row.append(empty);
+    $("statsRows").append(row);
+  }
+}
+
+async function loadStats() {
+  const request = ++statsGeneration;
+  const classId = $("statsClass").value;
+  $("statsContent").hidden = true;
+  $("refreshStats").disabled = !classId;
+  if (!accountUserId || $("statsTab").hidden) return;
+  if (!classId) {
+    $("statsStatus").textContent = "Create a class in Account to see its revision stats here.";
+    return;
+  }
+  $("statsStatus").textContent = "Loading class stats…";
+  try {
+    const { data, error } = await accountClient.rpc("mr_class_stats", { p_class: classId });
+    if (request !== statsGeneration) return;
+    if (error || !data) { $("statsStatus").textContent = "Could not load class stats. Try refreshing."; return; }
+    classStats = data.cards.map(card => {
+      const source = statsNames.get(card.card_id);
+      return { ...card, name: source?.front ?? card.card_id, level: source?.level ?? "", category: source?.category ?? "" };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    $("classSummary").replaceChildren(...[
+      ["Students who revised", data.active_students + "/" + data.students],
+      ["Starter cards covered", classStats.length + "/" + starterCards.length],
+      ["Total reviews", String(data.reviews)]
+    ].map(([label, value]) => {
+      const tile = document.createElement("div");
+      tile.append(statsElement("span", label), statsElement("strong", value));
+      return tile;
+    }));
+    $("statsStatus").textContent = data.students ? "" : "No students have joined this class yet.";
+    renderChart("practiceChart", "needs_practice");
+    renderChart("confidenceChart", "confident");
+    renderStatsRows();
+    $("statsContent").hidden = false;
+  } catch {
+    if (request === statsGeneration) $("statsStatus").textContent = "Could not load class stats. Try refreshing.";
+  }
+}
+
+$("statsTab").onclick = () => {
+  if ($("statsTab").hidden || !accountUserId) return;
+  tab = "stats";
+  resetCard();
+  loadStats();
+};
+$("statsClass").onchange = loadStats;
+$("refreshStats").onclick = loadStats;
+$("statsSearch").oninput = renderStatsRows;
 
 async function loadReport() {
   const request = ++reportGeneration;

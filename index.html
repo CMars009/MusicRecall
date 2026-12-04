@@ -16,6 +16,7 @@
 <nav aria-label="Main navigation">
 <button type="button" id="studyTab" aria-current="page">Study</button>
 <button type="button" id="libraryTab">Library</button>
+<button type="button" id="statsTab" hidden>Stats and nerd stuff</button>
 </nav>
 <div class="utilities"><button id="accountOpen">Account</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
 </div></header>
@@ -36,7 +37,7 @@
   </section>
 </section>
 <main id="main" class="layout" inert>
-<aside class="sidebar" aria-label="Deck filters">
+<aside id="deckSidebar" class="sidebar" aria-label="Deck filters">
 <div class="filters-head"><h2>Your decks</h2><button class="quiet" id="resetFilters">Reset</button></div>
 <label for="readingFont">Reading font</label>
 <select id="readingFont"><option value="">Default</option><option value="verdana">Verdana</option><option value="arial">Arial</option><option value="trebuchet">Trebuchet MS</option></select>
@@ -46,7 +47,7 @@
 <div class="categories"><h3>Categories</h3><div id="categories"></div></div>
 <button id="add" class="outline">+ Add card</button>
 </aside>
-<section class="workspace" aria-labelledby="title">
+<section id="studyWorkspace" class="workspace" aria-labelledby="title">
 <div class="intro"><div class="section-label">SCOTTISH HIGHER MUSIC</div><h1 id="title">Study flashcards</h1><p id="subtitle">Recall the concept, flip the card and rate your answer.</p></div>
 <div id="homeAccount" class="home-account" hidden>
   <p id="homeUsername"></p>
@@ -80,6 +81,28 @@
 </section>
 <section id="library" hidden aria-label="Card library"><ul id="cardList"></ul></section>
 <footer><span id="progressStorage" role="status">Progress is saved in this browser.</span><a href="https://www.sqa.org.uk/files_ccc/h-course-spec-music.pdf#page=6">Official concept lists</a></footer>
+</section>
+<section id="statsPage" hidden aria-labelledby="statsTitle">
+  <h1 id="statsTitle">Stats and nerd stuff</h1>
+  <div class="class-stats-controls">
+    <div><label for="statsClass">Class</label><select id="statsClass"></select></div>
+    <button type="button" id="refreshStats">Refresh stats</button>
+  </div>
+  <p id="statsStatus" role="status"></p>
+  <div id="statsContent" hidden>
+    <div class="stats" id="classSummary"></div>
+    <p class="stats-note">Each student’s latest rating counts once per card. Again and Hard mean “needs practice.” Good and Easy mean “feels confident.” Reviews made before ratings were recorded count towards coverage only.</p>
+    <div class="class-charts">
+      <section class="stats-panel"><h2>Needs more practice</h2><ol id="practiceChart" class="card-chart"></ol></section>
+      <section class="stats-panel"><h2>Feels confident</h2><ol id="confidenceChart" class="card-chart"></ol></section>
+    </div>
+    <section class="stats-panel">
+      <h2>Card breakdown</h2>
+      <label for="statsSearch">Find a reviewed card</label><input type="search" id="statsSearch" placeholder="e.g. Plagal cadence">
+      <div class="stats-table-wrap"><table class="stats-table"><thead><tr><th scope="col">Card</th><th scope="col">Students reviewed</th><th scope="col">Needs practice</th><th scope="col">Feels confident</th><th scope="col">No rating recorded</th></tr></thead>
+      <tbody id="statsRows"></tbody></table></div>
+    </section>
+  </div>
 </section>
 </main>
 <dialog id="editor"><form id="editForm"><h2 id="editTitle">Add card</h2>

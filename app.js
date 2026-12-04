@@ -159,14 +159,20 @@ function renderCategories(base) {
   }
 }
 function render() {
+  const isStats = tab === "stats";
+  $("main").classList.toggle("stats-view", isStats);
+  $("deckSidebar").hidden = $("studyWorkspace").hidden = isStats;
+  $("statsPage").hidden = !isStats;
+  for (const item of ["study", "library", "stats"]) {
+    if (item === tab) $(item + "Tab").setAttribute("aria-current", "page");
+    else $(item + "Tab").removeAttribute("aria-current");
+  }
+  clearTimeout(dueTimer);
+  if (isStats) return;
   const cards = filtered();
   const isStudy = tab === "study";
   $("study").hidden = !isStudy;
   $("library").hidden = isStudy;
-  for (const item of ["study", "library"]) {
-    if (item === tab) $(item + "Tab").setAttribute("aria-current", "page");
-    else $(item + "Tab").removeAttribute("aria-current");
-  }
   $("title").textContent = isStudy ? "Study flashcards" : "Card library";
   $("subtitle").textContent = isStudy ? "Recall the concept, then reveal the answer and rate how well you remembered it." : "Browse concepts and edit your own copy of the deck.";
   $("ready").textContent = cards.filter(due).length;
@@ -175,7 +181,6 @@ function render() {
   renderCategories(filtered(false));
   if (isStudy) renderStudy(cards);
   else renderLibrary(cards);
-  clearTimeout(dueTimer);
   const nextDue = Math.min(...cards.map(card => state.progress[card.id]?.due ?? 0).filter(time => time > Date.now()));
   if (Number.isFinite(nextDue)) dueTimer = setTimeout(render, Math.min(2147483647, Math.max(50, nextDue - Date.now() + 20)));
 }
