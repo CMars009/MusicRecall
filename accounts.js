@@ -1,4 +1,5 @@
 let accountClient;
+let adminTeacherMode = false;
 let authGeneration = 0;
 let reportGeneration = 0;
 let statsGeneration = 0;
@@ -124,6 +125,10 @@ async function loadClasses() {
   const { data, error } = await accountClient.rpc("mr_class_overview");
   if (user !== accountUserId) return;
   if (error) { accountStatus("Could not load classes. Check the connection and database setup."); return; }
+  adminTeacherMode = data.admin_teacher_mode === true;
+  $("toggleAdminTeacherMode").hidden = $("adminModeDescription").hidden = typeof data.admin_teacher_mode !== "boolean";
+  $("toggleAdminTeacherMode").setAttribute("aria-pressed", String(adminTeacherMode));
+  $("toggleAdminTeacherMode").textContent = adminTeacherMode ? "Turn off teacher mode" : "Turn on teacher mode";
   const priorClass = $("classSelect").value;
   $("teacherPanel").hidden = !data.is_teacher;
   document.dispatchEvent(new CustomEvent("musicrecall-classes-loaded",{detail:data}));
@@ -132,7 +137,7 @@ async function loadClasses() {
   const priorStats = $("statsClass").value;
   $("statsClass").replaceChildren(...data.teaching.map(item => new Option(item.name, item.id)));
   if (data.teaching.some(item => item.id === priorStats)) $("statsClass").value = priorStats;
-  $("manageUsernames").hidden = !data.is_teacher;
+  $("manageUsernames").hidden = !data.is_teacher || adminTeacherMode;
   $("joinedClasses").replaceChildren(...data.joined.map(item => {
     const row = document.createElement("li");
     row.append(document.createTextNode(item.name + " · " + item.nickname + " "));
@@ -570,6 +575,22 @@ $("deleteClassForm").onsubmit = async event => {
     accountStatus("Could not verify the class deletion. Refresh the class list.");
   } finally {
     submit.disabled = false;
+  }
+};
+$("toggleAdminTeacherMode").onclick = async event => {
+  const control = event.currentTarget;
+  control.disabled = true;
+  try {
+    if (await classAction("mr_set_admin_teacher_mode", { p_enabled: !adminTeacherMode }, "Teacher mode updated.")) {
+      if (!adminTeacherMode && $("statsTab").hidden && ["stats", "manageClass"].includes(tab)) {
+        tab = "study";
+        resetCard();
+      }
+    }
+  } catch {
+    accountStatus("Could not change teacher mode. Try again.");
+  } finally {
+    control.disabled = false;
   }
 };
 $("changeUsernamePassword").onsubmit = async event => {

@@ -27,6 +27,7 @@ function resetClassSession() {
   sessionCards = [];
   sessionTask = null;
   for (const id of ["classTasks","classDeckCards","classFeedback"]) $(id).hidden = false;
+  $("classFeedback").hidden = adminTeacherMode && !classPreview;
   $("classPractice").hidden = true;
 }
 
@@ -160,7 +161,7 @@ async function loadLearning() {
   try {
     const [deck,feedback] = await Promise.all([
       accountClient.rpc("mr_class_learning",{p_class:item.id}),
-      accountClient.rpc("mr_read_class_feedback",{p_class:item.id})
+      adminTeacherMode ? null : accountClient.rpc("mr_read_class_feedback",{p_class:item.id})
     ]);
     if (request !== learningRequest) return;
     if (deck.error) throw deck.error;
@@ -170,8 +171,8 @@ async function loadLearning() {
     $("classDeckCards").hidden = false;
     renderClassChoices();
     renderTasks(deck.data.tasks);
-    if (!feedback.error) renderFeedback(feedback.data);
-    else $("classFeedbackList").textContent = "Could not load private feedback.";
+    if (feedback && !feedback.error) renderFeedback(feedback.data);
+    else if (feedback) $("classFeedbackList").textContent = "Could not load private feedback.";
     learnStatus("");
   } catch { if (request === learningRequest) learnStatus("Could not load the class deck. Try reopening it."); }
 }
@@ -295,7 +296,7 @@ document.addEventListener("musicrecall-classes-loaded",async event=>{
   if (!user) return;
   const {is_teacher,teaching,joined} = event.detail;
   learningClasses = [...teaching.map(item=>({...item,teacher:true})),...joined.map(item=>({...item,teacher:false}))];
-  $("classDeckOpen").hidden = !joined.length;
+  $("classDeckOpen").hidden = adminTeacherMode || !joined.length;
   $("manageClassTab").hidden = !is_teacher;
   if (tab === "manageClass" && !$("classDeckDialog").open) {
     populateLearningClasses(true);

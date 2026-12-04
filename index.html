@@ -214,7 +214,10 @@
 <div id="signedIn" hidden>
 <p id="accountEmail"></p>
 <button id="signOut" type="button">Sign out</button>
-<details id="adminPreview" hidden><summary>Admin role preview</summary><p>Use sample data to check the class screens.</p><div class="dialog-actions"><button id="previewTeacher" type="button">Preview teacher</button><button id="previewStudent" type="button">Preview student</button></div></details>
+<details id="adminPreview" hidden><summary>Admin role preview</summary>
+  <p id="adminModeDescription" hidden>Teacher mode lets you manage live classes and view revision statistics.</p>
+  <div class="dialog-actions"><button id="toggleAdminTeacherMode" type="button" aria-pressed="false" hidden>Turn on teacher mode</button><button id="previewTeacher" type="button">Preview teacher</button><button id="previewStudent" type="button">Preview student</button></div>
+</details>
 <details id="deleteAccountDetails" class="delete-controls"><summary>Delete account</summary>
 <form id="deleteAccountForm">
 <p>This permanently removes your account and saved revision history. If you own classes, those classes will be deleted. Other students keep their accounts and their own reviews.</p>
