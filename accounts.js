@@ -50,10 +50,8 @@ async function syncedProgress(user) {
 async function showAccount(session) {
   const user = session?.user?.id ?? null;
   $("main").inert = !user;
+  $("welcome").hidden = Boolean(user);
   document.body.classList.toggle("locked-study", !user);
-  const dialog = $("accountDialog");
-  dialog.querySelector('[data-close="accountDialog"]').hidden = !user;
-  if (!user && !dialog.open) dialog.showModal();
   $("authForm").hidden = Boolean(user);
   $("signedIn").hidden = !user;
   const address = session?.user?.email ?? "";
@@ -252,6 +250,7 @@ $("accountOpen").onclick = () => {
   $("accountDialog").showModal();
   if (accountUserId) loadClasses().catch(() => accountStatus("Could not load classes."));
 };
+$("welcomeAccount").onclick = () => $("accountOpen").click();
 $("authForm").onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -311,9 +310,6 @@ $("accountDialog").addEventListener("close", () => {
   $("authPassword").value = "";
   $("newUsernamePassword").value = "";
   $("usernameResult").textContent = "";
-});
-$("accountDialog").addEventListener("cancel", event => {
-  if (!accountUserId) event.preventDefault();
 });
 $("changeUsernamePassword").onsubmit = async event => {
   event.preventDefault();
@@ -385,5 +381,4 @@ $("createClass").onsubmit = async event => {
 };
 $("classSelect").onchange = loadReport;
 $("refreshClass").onclick = loadReport;
-if (!$("accountDialog").open) $("accountDialog").showModal();
 connectAccounts();

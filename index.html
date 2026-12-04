@@ -19,6 +19,14 @@
 </nav>
 <div class="utilities"><button id="accountOpen">Account</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
 </div></header>
+<section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
+  <div class="welcome-inner">
+    <span class="logo welcome-logo" aria-hidden="true">♫</span>
+    <h1 id="welcomeTitle">MusicRecall</h1>
+    <p>Revise Scottish Higher Music with flashcards from National 3 to Higher. Test what you remember, listen to musical examples, and review cards again as they become due.</p>
+    <button type="button" id="welcomeAccount" class="primary">Sign in or create an account</button>
+  </div>
+</section>
 <main id="main" class="layout" inert>
 <aside class="sidebar" aria-label="Deck filters">
 <div class="filters-head"><h2>Your decks</h2><button class="quiet" id="resetFilters">Reset</button></div>
@@ -79,7 +87,7 @@
 <div class="dialog-actions"><button data-close="share">Close</button></div></dialog>
 <audio id="recording" preload="none" hidden></audio>
 <dialog id="accountDialog" aria-labelledby="accountTitle">
-<h2 id="accountTitle">MusicRecall account</h2>
+<div class="account-heading"><h2 id="accountTitle">MusicRecall account</h2><button type="button" data-close="accountDialog" aria-label="Close account window" class="account-close">×</button></div>
 <p id="accountStatus" role="status"></p>
 <form id="authForm" hidden>
 <label for="authEmail">Username</label><input id="authEmail" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
@@ -120,6 +128,5 @@
 <div id="revisionDetails"></div>
 </section>
 </div>
-<div class="dialog-actions"><button type="button" data-close="accountDialog">Close</button></div>
 </dialog>
 </body></html>
