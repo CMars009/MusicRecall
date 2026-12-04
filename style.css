@@ -20,6 +20,12 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 .welcome .coming-soon p{margin:.35rem 0 0;max-width:none}
 .account-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .account-close{min-width:42px;font-size:1.45rem;line-height:1;padding:.3rem}
+#contactDialog blockquote{margin:.55rem 0;padding:.55rem .8rem;border-left:3px solid var(--accent);background:var(--soft)}
+#contactForm button{margin-top:.65rem}
+.delete-controls{margin-top:.85rem;border:1px solid var(--line);padding:.55rem .8rem;border-radius:10px}
+.delete-controls summary{cursor:pointer;font-weight:650}
+.danger,.danger:hover{background:#98243c;color:#fff;border-color:#98243c}
+.danger:hover{background:#791a2e}
 .layout.stats-view{display:block}
 .top nav{flex-wrap:wrap}
 .class-stats-controls{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem}
@@ -38,6 +44,15 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 .stats-table{width:100%;border-collapse:collapse;text-align:left}
 .stats-table th,.stats-table td{padding:.5rem;border-bottom:1px solid var(--line)}
 .stats-table td:not(:first-child){font-variant-numeric:tabular-nums}
+.personal-review{list-style:none;padding:0;margin:.9rem 0}
+.personal-review li{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:.65rem .8rem;margin:.45rem 0}
+.personal-review p{font-size:.88rem;color:var(--muted)}
+.review-album summary{font-weight:700;cursor:pointer}
+.review-album-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:.75rem;margin-top:.8rem}
+.review-album figure{margin:0}
+.review-album img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:10px;background:var(--soft)}
+.review-album figcaption{margin-top:.3rem;font-size:.9rem}
+.review-album small{display:block}
 .home-account{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.8rem}
 .home-account p{color:var(--muted);overflow-wrap:anywhere}
 .youtube-link{display:inline-flex;align-items:center;min-height:42px;padding:.4rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:650}

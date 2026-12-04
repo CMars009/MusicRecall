@@ -160,14 +160,17 @@ function renderCategories(base) {
 }
 function render() {
   const isStats = tab === "stats";
-  $("main").classList.toggle("stats-view", isStats);
-  $("deckSidebar").hidden = $("studyWorkspace").hidden = isStats;
+  const isReview = tab === "review";
+  $("main").classList.toggle("stats-view", isStats || isReview);
+  $("deckSidebar").hidden = $("studyWorkspace").hidden = isStats || isReview;
   $("statsPage").hidden = !isStats;
-  for (const item of ["study", "library", "stats"]) {
+  $("reviewPage").hidden = !isReview;
+  for (const item of ["study", "library", "review", "stats"]) {
     if (item === tab) $(item + "Tab").setAttribute("aria-current", "page");
     else $(item + "Tab").removeAttribute("aria-current");
   }
   clearTimeout(dueTimer);
+  if (isReview) { renderPersonalReview(); return; }
   if (isStats) return;
   const cards = filtered();
   const isStudy = tab === "study";

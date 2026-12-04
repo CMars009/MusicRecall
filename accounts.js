@@ -20,7 +20,7 @@ function loadScopedState(userId) {
 }
 
 function reviewFromRow(row) {
-  return { interval: row.interval_minutes, due: Date.parse(row.due_at) };
+  return { interval: row.interval_minutes, due: Date.parse(row.due_at), rating: row.last_rating };
 }
 
 async function recordAccountReview(user, card, rating) {
@@ -41,7 +41,7 @@ async function syncedProgress(user) {
   const pageSize = 500;
   for (let offset = 0; ; offset += pageSize) {
     const { data, error } = await accountClient.from("mr_progress")
-      .select("card_id,interval_minutes,due_at").eq("user_id", user).order("card_id")
+      .select("card_id,interval_minutes,due_at,last_rating").eq("user_id", user).order("card_id")
       .range(offset, offset + pageSize - 1);
     if (error) throw error;
     for (const row of data) progress[row.card_id] = reviewFromRow(row);
@@ -56,6 +56,8 @@ async function showAccount(session) {
   document.body.classList.toggle("locked-study", !user);
   $("authForm").hidden = Boolean(user);
   $("signedIn").hidden = !user;
+  $("contactGuest").hidden = Boolean(user);
+  $("contactForm").hidden = !user;
   const address = session?.user?.email ?? "";
   const usernameAccount = address.endsWith(usernameSuffix);
   $("accountEmail").textContent = usernameAccount ? address.slice(0, -usernameSuffix.length) : address;
@@ -69,11 +71,14 @@ async function showAccount(session) {
   const generation = ++authGeneration;
   ++reportGeneration;
   ++statsGeneration;
+  $("contactMessage").value = "";
+  $("contactStatus").textContent = "";
   $("statsTab").hidden = true;
+  $("reviewTab").hidden = true;
   $("statsClass").replaceChildren();
   $("statsContent").hidden = true;
   classStats = [];
-  if (tab === "stats") tab = "study";
+  if (tab === "stats" || tab === "review") tab = "study";
   accountUserId = user;
   accountLoading = Boolean(user);
   state = loadScopedState(user);
@@ -84,6 +89,8 @@ async function showAccount(session) {
   $("classReport").replaceChildren();
   $("revisionDetails").replaceChildren();
   $("usernameResult").textContent = "";
+  $("deleteAccountDetails").open = false;
+  $("deleteAccountForm").reset();
   $("joinedClasses").replaceChildren();
   $("progressStorage").textContent = user ? "Loading account progress…" : "Progress is saved in this browser.";
   accountStatus(user ? "Loading your account…" : "");
@@ -119,6 +126,7 @@ async function loadClasses() {
   const priorClass = $("classSelect").value;
   $("teacherPanel").hidden = !data.is_teacher;
   $("statsTab").hidden = !data.is_teacher;
+  $("reviewTab").hidden = data.is_teacher;
   const priorStats = $("statsClass").value;
   $("statsClass").replaceChildren(...data.teaching.map(item => new Option(item.name, item.id)));
   if (data.teaching.some(item => item.id === priorStats)) $("statsClass").value = priorStats;
@@ -238,6 +246,61 @@ $("statsClass").onchange = loadStats;
 $("refreshStats").onclick = loadStats;
 $("statsSearch").oninput = renderStatsRows;
 
+function personalReviewQueue(cards, progress, now) {
+  return cards.flatMap(card => {
+    const item = progress[card.id];
+    if (!item) return [];
+    const dueNow = Number.isFinite(item.due) && item.due <= now;
+    const needsPractice = item.rating === 0 || item.rating === 1;
+    return dueNow || needsPractice ? [{card, dueNow, needsPractice, rating:item.rating, due:item.due}] : [];
+  }).sort((a,b) => Number(b.needsPractice) - Number(a.needsPractice) || a.due - b.due || a.card.front.localeCompare(b.card.front));
+}
+
+function renderPersonalReview() {
+  const items = personalReviewQueue(state.cards, state.progress, Date.now());
+  $("reviewSummary").replaceChildren(...[
+    ["Needs practice", items.filter(item => item.needsPractice).length],
+    ["Due now", items.filter(item => item.dueNow).length]
+  ].map(([label,count]) => {
+    const tile = document.createElement("div");
+    tile.append(statsElement("span",label), statsElement("strong",String(count)));
+    return tile;
+  }));
+  $("personalReviewCards").replaceChildren(...items.map(item => {
+    const row = statsElement("li");
+    const info = statsElement("div");
+    const name = statsElement("strong",item.card.front);
+    const status = [item.needsPractice ? "Last rating: " + ratings[item.rating] : "", item.dueNow ? "Due now" : ""].filter(Boolean);
+    info.append(name, statsElement("p", status.join(" · ")));
+    const practice = button("Practise", () => {
+      category = "";
+      for (const id of ["search","level","era"]) $(id).value = "";
+      $("reviewMode").value = "all";
+      tab = "study";
+      stopAudio();
+      current = item.card;
+      revealed = false;
+      $("recallAttempt").value = "";
+      render();
+      $("flip").focus();
+    });
+    practice.setAttribute("aria-label","Practise " + item.card.front);
+    row.append(info,practice);
+    return row;
+  }));
+  if (!items.length) $("personalReviewCards").append(statsElement("li","No cards need review yet. Study a few cards to get started."));
+}
+$("reviewTab").onclick = () => {
+  if ($("reviewTab").hidden || !accountUserId) return;
+  tab = "review";
+  resetCard();
+};
+$("motivationAlbum").ontoggle = () => {
+  if ($("motivationAlbum").open && !$("reviewAlbum").childElementCount) {
+    $("reviewAlbum").append($("motivationPhotos").content.cloneNode(true));
+  }
+};
+
 async function loadReport() {
   const request = ++reportGeneration;
   const select = $("classSelect");
@@ -247,6 +310,9 @@ async function loadReport() {
   $("revisionDetails").replaceChildren();
   $("classCode").textContent = classId ? "Class code: " + select.selectedOptions[0].dataset.code : "";
   $("refreshClass").hidden = !classId;
+  $("deleteClassDetails").hidden = !classId;
+  $("deleteClassDetails").open = false;
+  $("deleteClassConfirm").value = "";
   if (!classId) return;
   target.textContent = "Loading class progress…";
   const [{ data, error }, revision] = await Promise.all([
@@ -360,6 +426,31 @@ $("accountOpen").onclick = () => {
   if (accountUserId) loadClasses().catch(() => accountStatus("Could not load classes."));
 };
 $("welcomeAccount").onclick = () => $("accountOpen").click();
+$("contactOpen").onclick = () => {
+  stopAudio();
+  $("contactStatus").textContent = "";
+  $("contactDialog").showModal();
+};
+$("contactForm").onsubmit = async event => {
+  event.preventDefault();
+  const user = accountUserId;
+  const field = $("contactMessage");
+  const message = field.value.trim();
+  const status = $("contactStatus");
+  if (!user || !message) { status.textContent = "Sign in and enter a message."; return; }
+  const submit = event.submitter;
+  submit.disabled = true;
+  try {
+    const { error } = await accountClient.rpc("mr_submit_feedback", {p_message:message});
+    if (accountUserId !== user) return;
+    status.textContent = error ? error.message : "Your feedback was sent.";
+    if (!error) field.value = "";
+  } catch {
+    if (accountUserId === user) status.textContent = "Could not send feedback. Try again.";
+  } finally {
+    submit.disabled = false;
+  }
+};
 $("authForm").onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -419,7 +510,66 @@ $("accountDialog").addEventListener("close", () => {
   $("authPassword").value = "";
   $("newUsernamePassword").value = "";
   $("usernameResult").textContent = "";
+  $("deleteAccountDetails").open = false;
+  $("deleteAccountForm").reset();
+  $("deleteClassDetails").open = false;
+  $("deleteClassConfirm").value = "";
 });
+$("deleteAccountForm").onsubmit = async event => {
+  event.preventDefault();
+  const user = accountUserId;
+  if (!user || ratingInFlight) {
+    accountStatus("Wait for your review to finish saving.");
+    return;
+  }
+  const confirmText = $("deleteAccountConfirm").value.trim();
+  if (confirmText !== "DELETE") {
+    accountStatus("Type DELETE to confirm.");
+    return;
+  }
+  const password = $("deleteAccountPassword");
+  const submit = event.submitter;
+  submit.disabled = true;
+  try {
+    const { data } = await accountClient.auth.getSession();
+    if (!data.session || user !== accountUserId) return;
+    const response = await fetch("/api/delete-account", {
+      method:"POST", headers:{"Content-Type":"application/json",Authorization:"Bearer " + data.session.access_token},
+      body:JSON.stringify({confirmation:confirmText,password:password.value})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (user !== accountUserId) return;
+    if (!response.ok) { accountStatus(result.error ?? "Could not delete the account."); return; }
+    try { localStorage.removeItem(key + "." + user); } catch {}
+    try { await accountClient.auth.signOut({scope:"local"}); } catch {}
+    await showAccount(null);
+    accountStatus("Your account was deleted.");
+  } catch {
+    if (user === accountUserId) accountStatus("Could not verify the account deletion. Check your connection and sign in again.");
+  } finally {
+    submit.disabled = false;
+    password.value = "";
+  }
+};
+$("deleteClassForm").onsubmit = async event => {
+  event.preventDefault();
+  const select = $("classSelect");
+  const selected = select.selectedOptions[0];
+  const name = $("deleteClassConfirm").value.trim();
+  if (!select.value || name !== selected?.textContent) {
+    accountStatus("Type the selected class name exactly as shown.");
+    return;
+  }
+  const submit = event.submitter;
+  submit.disabled = true;
+  try {
+    await classAction("mr_delete_class", {p_class:select.value,p_confirmation:name}, "Class deleted.");
+  } catch {
+    accountStatus("Could not verify the class deletion. Refresh the class list.");
+  } finally {
+    submit.disabled = false;
+  }
+};
 $("changeUsernamePassword").onsubmit = async event => {
   event.preventDefault();
   const field = $("newUsernamePassword");

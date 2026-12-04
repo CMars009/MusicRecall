@@ -16,9 +16,10 @@
 <nav aria-label="Main navigation">
 <button type="button" id="studyTab" aria-current="page">Study</button>
 <button type="button" id="libraryTab">Library</button>
+<button type="button" id="reviewTab" hidden>Review</button>
 <button type="button" id="statsTab" hidden>Stats and nerd stuff</button>
 </nav>
-<div class="utilities"><button id="accountOpen">Account</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
+<div class="utilities"><button id="accountOpen">Account</button><button id="contactOpen" type="button">Contact</button><button id="shareOpen">Share deck</button><button id="dyslexiaMode" type="button" aria-pressed="false">Dyslexia mode</button><button id="theme" aria-label="Switch colour theme">◐</button></div>
 </div></header>
 <section id="welcome" class="welcome" aria-labelledby="welcomeTitle">
   <div class="welcome-inner">
@@ -82,6 +83,26 @@
 <section id="library" hidden aria-label="Card library"><ul id="cardList"></ul></section>
 <footer><span id="progressStorage" role="status">Progress is saved in this browser.</span><a href="https://www.sqa.org.uk/files_ccc/h-course-spec-music.pdf#page=6">Official concept lists</a></footer>
 </section>
+<section id="reviewPage" hidden aria-labelledby="reviewTitle">
+  <h1 id="reviewTitle">Your review list</h1>
+  <p>See cards you rated Again or Hard and cards due for another review.</p>
+  <div class="stats" id="reviewSummary"></div>
+  <ul id="personalReviewCards" class="personal-review"></ul>
+  <details id="motivationAlbum" class="stats-panel review-album">
+    <summary>Shrek’s motivation album</summary>
+    <div id="reviewAlbum" class="review-album-grid"></div>
+  </details>
+  <template id="motivationPhotos">
+    <figure>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/c/cf/Shrek_%26_Fiona.jpg" alt="Shrek and Fiona costumed characters together" loading="lazy" referrerpolicy="no-referrer">
+      <figcaption>One tricky card at a time. <small><a href="https://commons.wikimedia.org/wiki/File:Shrek_%26_Fiona.jpg" target="_blank" rel="noopener noreferrer">Gerard McGovern, CC BY 2.0</a></small></figcaption>
+    </figure>
+    <figure>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/f/f0/Yoma97.jpg" alt="A person dressed as Shrek" loading="lazy" referrerpolicy="no-referrer">
+      <figcaption>Revision has layers. Come back to a tough card tomorrow. <small><a href="https://commons.wikimedia.org/wiki/File:Yoma97.jpg" target="_blank" rel="noopener noreferrer">Starkiller50187, CC BY-SA 4.0</a></small></figcaption>
+    </figure>
+  </template>
+</section>
 <section id="statsPage" hidden aria-labelledby="statsTitle">
   <h1 id="statsTitle">Stats and nerd stuff</h1>
   <div class="class-stats-controls">
@@ -117,6 +138,18 @@
 <input id="importFile" type="file" accept=".json,application/json" hidden><p id="shareStatus" role="status"></p>
 <div class="dialog-actions"><button data-close="share">Close</button></div></dialog>
 <audio id="recording" preload="none" hidden></audio>
+<dialog id="contactDialog" aria-labelledby="contactTitle">
+  <div class="account-heading"><h2 id="contactTitle">Contact MusicRecall</h2><button type="button" data-close="contactDialog" aria-label="Close contact window" class="account-close">×</button></div>
+  <p>A note from the creator</p>
+  <blockquote>I will probobly ignore them so speak to me in person but if something doesnt work its chat gpts fault</blockquote>
+  <p id="contactGuest">Sign in to send a complaint or report a problem.</p>
+  <form id="contactForm" hidden>
+    <label for="contactMessage">Your complaint or feedback</label><textarea id="contactMessage" rows="5" maxlength="2000" required></textarea>
+    <p>Please leave out names, email addresses and other personal details.</p>
+    <button type="submit" class="primary">Send feedback</button>
+  </form>
+  <p id="contactStatus" role="status"></p>
+</dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle">
 <div class="account-heading"><h2 id="accountTitle">MusicRecall account</h2><button type="button" data-close="accountDialog" aria-label="Close account window" class="account-close">×</button></div>
 <p id="accountStatus" role="status"></p>
@@ -131,6 +164,14 @@
 <div id="signedIn" hidden>
 <p id="accountEmail"></p>
 <button id="signOut" type="button">Sign out</button>
+<details id="deleteAccountDetails" class="delete-controls"><summary>Delete account</summary>
+<form id="deleteAccountForm">
+<p>This permanently removes your account and saved revision history. If you own classes, those classes will be deleted. Other students keep their accounts and their own reviews.</p>
+<label for="deleteAccountPassword">Current password</label><input id="deleteAccountPassword" type="password" autocomplete="current-password" required>
+<label for="deleteAccountConfirm">Type DELETE to confirm</label><input id="deleteAccountConfirm" autocomplete="off" spellcheck="false" pattern="DELETE" required>
+<button type="submit" class="danger">Permanently delete my account</button>
+</form>
+</details>
 <details id="changePassword" hidden><summary>Change password</summary>
 <form id="changeUsernamePassword"><label for="newUsernamePassword">New password</label><input id="newUsernamePassword" type="password" autocomplete="new-password" minlength="12" maxlength="72" required><button type="submit">Save password</button></form>
 </details>
@@ -155,6 +196,13 @@
 <form id="createClass"><label for="className">New class name</label><input id="className" name="name" required maxlength="80"><button type="submit">Create class</button></form>
 <label for="classSelect">Your classes</label><select id="classSelect"></select>
 <p id="classCode"></p><button id="refreshClass" type="button" hidden>Refresh progress</button>
+<details id="deleteClassDetails" class="delete-controls" hidden><summary>Delete this class</summary>
+<form id="deleteClassForm">
+<p>This permanently removes the class and its join code. Students keep their accounts and personal revision history.</p>
+<label for="deleteClassConfirm">Type the class name to confirm</label><input id="deleteClassConfirm" autocomplete="off" maxlength="80" required>
+<button type="submit" class="danger">Permanently delete this class</button>
+</form>
+</details>
 <div id="classReport" aria-live="polite"></div>
 <div id="revisionDetails"></div>
 </section>
