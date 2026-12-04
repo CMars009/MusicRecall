@@ -16,6 +16,8 @@ body{margin:0;background:var(--bg);color:var(--text)} button,input,select,textar
 .welcome-inner{max-width:43rem;margin:auto;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:clamp(1.6rem,6vw,4rem);box-shadow:var(--shadow)}
 .welcome .welcome-logo{width:4.75rem;height:4.75rem;margin:0 auto 1rem;font-size:2.8rem;border-radius:1.15rem;box-shadow:.23rem .24rem 0 var(--panel),.37rem .4rem 0 var(--accent)}
 .welcome p{margin:1rem auto 1.35rem;max-width:36ch;color:var(--muted)}
+.coming-soon{max-width:43rem;margin:1.15rem auto 0;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.welcome .coming-soon p{margin:.35rem 0 0;max-width:none}
 .account-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .account-close{min-width:42px;font-size:1.45rem;line-height:1;padding:.3rem}
 .home-account{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.8rem}
